@@ -4,10 +4,9 @@
 package rufood.model.users;
 
 import java.util.UUID;
-
 import java.util.List;
-import rufood.model.orders.Order;
 
+import rufood.model.orders.Order;
 import rufood.util.PasswordHasher;
 
 public abstract class User implements Identifiable
@@ -20,7 +19,7 @@ public abstract class User implements Identifiable
 
     protected User() { }
 
-    protected  User(String name, String email, String password, String phone)
+    protected User(String name, String email, String password, String phone)
     {
         // Gera um id aleatório para cada objeto
         this.id = UUID.randomUUID().toString();
@@ -31,8 +30,6 @@ public abstract class User implements Identifiable
         this.phone = phone;
     }
 
-    public String getId() { return id; }
-    
     public String getName() { return name; }
     
     public void setName(String name) { this.name = name; }
@@ -49,16 +46,22 @@ public abstract class User implements Identifiable
 
     public boolean authenticate(String email, String password)
     {
-        if (email == null || password == null)
+        if (email == null || password == null || this.email == null || this.password == null)
             return false;
 
         // Usando o hash para comparar (questão de segurança)
         return this.email.equalsIgnoreCase(email) && this.password.equals(PasswordHasher.hash(password));
     }
 
+    // Implementar validate() quando Validator estiver implementado
+
     public abstract UserType getType();
 
     public abstract List<Order> getOrders(List<Order> orders);
 
     public abstract List<Order> getOrdersAwaitingAction(List<Order> orders);
+
+    @Override 
+    public String getId() { return id; }
+
 }
