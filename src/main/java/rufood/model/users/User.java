@@ -8,6 +8,8 @@ import java.util.UUID;
 import java.util.List;
 import rufood.model.orders.Order;
 
+import rufood.util.PasswordHasher;
+
 public abstract class User implements Identifiable
 {
     private String id;
@@ -50,7 +52,8 @@ public abstract class User implements Identifiable
         if (email == null || password == null)
             return false;
 
-        return this.email.equalsIgnoreCase(email) && this.password.equalsIgnoreCase(password);
+        // Usando o hash para comparar (questão de segurança)
+        return this.email.equalsIgnoreCase(email) && this.password.equals(PasswordHasher.hash(password));
     }
 
     public abstract UserType getType();
