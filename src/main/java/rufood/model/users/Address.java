@@ -1,4 +1,42 @@
 package rufood.model.users;
 
-public class Address {
+public class Address 
+{
+    private String street;
+    private String number;
+    private String district;
+    private int x;
+    private int y;
+
+    public Address(){ }
+
+    public Address(String street, String number, String district, int x, int y)
+    {
+        this.street = street;
+        this.number = number;
+        this.district = district;
+        this.x = x;
+        this.y = y;
+    }
+
+    public String getStreet() { return street; }
+
+    public void setStreet(String street) { this.street = street; }
+
+    public String getNumber() { return number; }
+
+    public void setNumber(String number) { this.number = number; }
+
+    public String getDistrict() { return district; }
+
+    public void setDistrict(String district) { this.district = district; }
+
+    public int getX() { return x; }
+    
+    public void setX(int x) { this.x = x; }
+
+    public int getY() { return y; }
+
+    public void setY(int y) { this.y = y; }
+
 }
