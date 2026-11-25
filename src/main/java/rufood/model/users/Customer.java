@@ -31,6 +31,8 @@ public class Customer extends User
 
     public List<Address> getAddresses() { return new ArrayList<>(addresses); }
 
+    public void addAddress(Address address) { addresses.add(address); }
+
     public void removeAddress(Address address)
     {
         // Exceção não verificada
@@ -39,8 +41,8 @@ public class Customer extends User
         addresses.remove(address);
     }
 
-    @Override 
-    public UserType getType() { return UserType.CUSTOMER;} 
+    @Override
+    public UserType getType() { return UserType.CUSTOMER; } 
 
     @Override
     public List<Order> getOrders(List<Order> orders)
