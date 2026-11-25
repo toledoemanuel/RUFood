@@ -39,4 +39,16 @@ public class Address
 
     public void setY(int y) { this.y = y; }
 
+    public int distanceTo (Address other)
+    {
+        int distance = Math.abs(other.x - this.x) + Math.abs(other.y - this.y);
+
+        return distance;
+    }
+
+    @Override 
+    public String toString()
+    {
+        return street + ", " + number + " - " + district;
+    }
 }
