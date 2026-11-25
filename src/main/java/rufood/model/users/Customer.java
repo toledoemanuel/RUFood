@@ -38,4 +38,21 @@ public class Customer extends User
             throw new IllegalStateException("O cliente deve ter pelo menos um endereço.");
         addresses.remove(address);
     }
+
+    @Override 
+    public UserType getType() { return UserType.CUSTOMER;} 
+
+    @Override
+    public List<Order> getOrders(List<Order> orders)
+    {
+        // filtrar pelos pedidos deste cliente quando Order tiver getCustomer()
+        return new ArrayList<>();
+    }
+
+    @Override
+    public List<Order> getOrdersAwaitingAction(List<Order> orders)
+    {
+        // definir com o grupo o que aguarda ação do cliente
+        return new ArrayList<>();
+    }
 }
