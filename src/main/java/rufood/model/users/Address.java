@@ -1,3 +1,6 @@
+// Autor: Emanuel Nunes Gonçalves Toledo
+// Matrícula: 202535022
+
 package rufood.model.users;
 
 public class Address 
@@ -45,6 +48,8 @@ public class Address
 
         return distance;
     }
+
+    // Implementar validate() quando Validator estiver implementado
 
     @Override 
     public String toString()
