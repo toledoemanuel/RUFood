@@ -5,6 +5,9 @@ package rufood.model.users;
 
 import java.util.UUID;
 
+import java.util.List;
+import rufood.model.orders.Order;
+
 public abstract class User implements Identifiable
 {
     private String id;
@@ -41,4 +44,18 @@ public abstract class User implements Identifiable
     public void setPhone(String phone) { this.phone = phone; }
 
     public void changePassword(String newHash) { this.password = newHash; }
+
+    public boolean authenticate(String email, String password)
+    {
+        if (email == null || password == null)
+            return false;
+
+        return this.email.equalsIgnoreCase(email) && this.password.equalsIgnoreCase(password);
+    }
+
+    public abstract UserType getType();
+
+    public abstract List<Order> getOrders(List<Order> orders);
+
+    public abstract List<Order> getOrdersAwaitingAction(List<Order> orders);
 }
