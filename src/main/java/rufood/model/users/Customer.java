@@ -1,0 +1,41 @@
+// Autor: Emanuel Nunes Gonçalves Toledo
+// Matrícula: 202535022
+
+package rufood.model.users;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import rufood.model.orders.Order;
+
+public class Customer extends User
+{
+    private String cpf;
+    private double balance;
+    private List<Address> addresses = new ArrayList<>();
+    
+    public Customer() { }
+
+    public Customer(String name, String email, String password, String phone, String cpf, Address address)
+    {
+        super(name,email,password,phone);
+        this.cpf = cpf;
+        this.addresses.add(address);
+    }
+
+    public String getCpf() { return cpf; }
+
+    public void setCpf(String cpf) { this.cpf = cpf; }
+
+    public double getBalance() { return balance; }
+
+    public List<Address> getAddresses() { return new ArrayList<>(addresses); }
+
+    public void removeAddress(Address address)
+    {
+        // Exceção não verificada
+        if (addresses.size() <= 1)
+            throw new IllegalStateException("O cliente deve ter pelo menos um endereço.");
+        addresses.remove(address);
+    }
+}
