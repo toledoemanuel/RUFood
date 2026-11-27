@@ -1,4 +1,56 @@
+// Autor: Emanuel Nunes Gonçalves Toledo
+// Matrícula: 202535022
+
 package rufood.model.users;
 
-public class Restaurant {
+import java.util.ArrayList;
+import java.util.List;
+
+import rufood.model.orders.Order;
+
+public class Restaurant extends User
+{
+    private String cnpj;
+    private String foodType;
+    private String openingHours;
+    private boolean open;
+    private int maxActiveOrders;
+    private Address address;
+
+    public Restaurant() { }
+
+    public Restaurant(String name, String email, String password, String phone, String cnpj, String foodType, String openingHours, int maxActiveOrders, Address address)
+    {
+        super(name, email, password, phone);
+        this.cnpj = cnpj;
+        this.foodType = foodType;
+        this.openingHours = openingHours;
+        this.maxActiveOrders = maxActiveOrders;
+        this.address = address;
+        open = false;
+    }
+
+    public String getCnpj() { return cnpj; }
+
+    public void setCnpj(String cnpj) { this.cnpj = cnpj; }
+
+    public String getFoodType() { return foodType; }
+
+    public void setFoodType(String foodType) { this.foodType = foodType; }
+
+    public String getOpeningHours() { return openingHours; }
+
+    public void setOpeningHours(String openingHours) { this.openingHours = openingHours; }
+    
+    public boolean isOpen() { return open; }
+
+    public void setOpen(boolean open) { this.open = open; }
+
+    public int getMaxActiveOrders() { return maxActiveOrders; }
+
+    public void setMaxActiveOrders(int maxActiveOrders) { this.maxActiveOrders = maxActiveOrders; }
+
+    public Address getAddress() { return address; }
+
+    public void setAddress(Address address) { this.address = address; }
 }
