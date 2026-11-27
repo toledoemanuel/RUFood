@@ -6,6 +6,7 @@ package rufood.model.users;
 import java.util.UUID;
 import java.util.List;
 
+import rufood.exception.AuthenticationException;
 import rufood.model.orders.Order;
 import rufood.util.PasswordHasher;
 
@@ -17,10 +18,15 @@ public abstract class User implements Identifiable
     private String phone;
     private String password;
 
+    private static final int MIN_PASSWORD_LENGTH = 6;
+
     protected User() { }
 
     protected User(String name, String email, String password, String phone)
     {
+        if (password == null || password.length() < MIN_PASSWORD_LENGTH)
+            throw new AuthenticationException("A senha deve ter no mínimo " + MIN_PASSWORD_LENGTH + " caracteres.");
+
         // Gera um id aleatório para cada objeto
         this.id = UUID.randomUUID().toString();
 
