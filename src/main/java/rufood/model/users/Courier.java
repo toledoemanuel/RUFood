@@ -1,4 +1,12 @@
+// Autor: Emanuel Nunes Gonçalves Toledo
+// Matrícula: 202535022
+
 package rufood.model.users;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import rufood.model.orders.Order;
 
 public class Courier extends User
 {
@@ -9,29 +17,45 @@ public class Courier extends User
     
     public Courier() { }
 
-    public Courier(String name, String email, String password, String phone, String cpf, boolean available, double minDeliveryFee, int maxVolume)
+    public Courier(String name, String email, String password, String phone, String cpf, double minDeliveryFee, int maxVolume)
     {
         super(name, email, password, phone);
         this.cpf = cpf;
-        this.available = available;
         this.minDeliveryFee = minDeliveryFee;
         this.maxVolume = maxVolume;
+        this.available = true;
     }
 
     public String getCpf() { return cpf; }
 
-    public boolean getAvailability() { return available; }
-
-    public double getMinDeliveryFee() { return minDeliveryFee; }
-
-    public int getMaxVolume() { return maxVolume; }
-
     public void setCpf(String cpf) { this.cpf = cpf; }
+    
+    public boolean isAvailable() { return available; }
 
-    public void setAvailability(boolean available) { this.available = available; }
-
+    public void setAvailable(boolean available) { this.available = available; }
+    
+    public double getMinDeliveryFee() { return minDeliveryFee; }
+    
     public void setMinDeliveryFee(double minDeliveryFee) { this.minDeliveryFee = minDeliveryFee; }
+    
+    public int getMaxVolume() { return maxVolume; }
 
     public void setMaxVolume(int maxVolume) { this.maxVolume = maxVolume; } 
 
+    @Override
+    public UserType getType() { return UserType.COURIER; }
+
+    @Override
+    public List<Order> getOrders(List<Order> orders)
+    {
+        // filtrar pelos pedidos deste cliente quando Order tiver getCourier()
+        return new ArrayList<>();
+    }
+
+    @Override
+    public List<Order> getOrdersAwaitingAction(List<Order> orders)
+    {
+        // definir com o grupo o que aguarda ação do cliente
+        return new ArrayList<>();
+    }
 }
