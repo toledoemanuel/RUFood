@@ -1,4 +1,9 @@
 package rufood.model.orders;
 
-public class OrderStatus {
+public enum OrderStatus{
+    AGUARDANDO_ACEITE,
+    EM_PREPARO,
+    EM_ENTREGA,
+    ENTREGUE,
+    RECUSADO
 }
