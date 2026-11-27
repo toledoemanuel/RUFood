@@ -42,10 +42,53 @@ public class AuthService
     {
         // Verifica se o email está vazio
         requireEmail(user.getEmail());
-        user.setEmail(user.getEmail().trim());
+
+        // verifica se o email está de fato disponível (não está sendo utilizado)
         ensureEmailAvailable(user.getEmail(), null);
-        // user.validate() quando estiver feito
-        // userRepository.save(user) quando estiver pronto
+        
+        // TODO: user.validate() quando estiver feito
+        // TODO: userRepository.save(user) quando estiver pronto
+    }
+
+    public void updateAccount(User user)
+    {
+        requireOwnAccount(user);
+
+        // falta implementar o findById
+        if (userRepository.findById(user.getId()).isEmpty())
+            throw new AuthenticationException("Conta não encontrada.");
+
+        // verifica se o email está vazio
+        requireEmail(user.getEmail());
+
+        // verifica se o email está de fato disponível (não está sendo utilizado)
+        ensureEmailAvailable(user.getEmail(), user.getId());
+
+        // TODO: user.validate() quando estiver feito
+        // TODO: userRepository.save() quando estiver pronto
+    }
+
+    public void deleteAccount(User user)
+    {
+        requireOwnAccount(user);
+        
+        // falta implementar o delete
+        if (!userRepository.delete(user.getId()))
+            throw new AuthenticationException("Conta não encontrada.");
+
+        currentUser = null;
+    }
+
+    private void requireOwnAccount(User user)
+    {
+        // garante que o usuário só altera ou remove a própria conta
+        if (!isCurrentUser(user))
+            throw new AuthenticationException("Você só pode alterar a sua própria conta.");
+    }
+
+    private boolean isCurrentUser(User user)
+    {
+        return currentUser != null && currentUser.getId().equals(user.getId());
     }
     
     private void requireEmail(String email)
@@ -56,10 +99,15 @@ public class AuthService
 
     private void ensureEmailAvailable(String email, String ownerId)
     {
-        User existing = userRepository.findByEmail(email);
+        // falta implementar o findAll()
+        for (User other : userRepository.findAll())
+        {
+            if (other.getId().equals(ownerId))
+                continue;
 
-        if (existing != null && !existing.getId().equals(ownerId))
-            throw new AuthenticationException("Já existe uma conta cadastrada com esse email.");
+            if (other.getEmail() != null && other.getEmail().equalsIgnoreCase(email))
+                throw new AuthenticationException("Já existe uma conta cadastrada com esse email.");
+        }
     }
 
 }
