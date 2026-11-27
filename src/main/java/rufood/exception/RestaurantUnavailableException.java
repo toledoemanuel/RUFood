@@ -1,5 +1,5 @@
 // Autor: Lucas de Castro Rocha
-// Matrículq: 202576026
+// Matrícula: 202576026
 
 package rufood.exception;
 
