@@ -53,4 +53,21 @@ public class Restaurant extends User
     public Address getAddress() { return address; }
 
     public void setAddress(Address address) { this.address = address; }
+
+    @Override
+    public UserType getType() { return UserType.RESTAURANT; }
+
+    @Override
+    public List<Order> getOrders(List<Order> orders)
+    {
+        // filtrar pelos pedidos deste cliente quando Order tiver getRestaurant()
+        return new ArrayList<>();
+    }
+
+    @Override
+    public List<Order> getOrdersAwaitingAction(List<Order> orders)
+    {
+        // definir com o grupo o que aguarda ação do cliente
+        return new ArrayList<>();
+    }
 }
