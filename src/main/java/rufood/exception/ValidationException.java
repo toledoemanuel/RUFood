@@ -3,7 +3,7 @@
 
 package rufood.exception;
 
-public class ValidationException extends RuntimeException
+public class ValidationException extends RUFoodException
 {
     public ValidationException(String message)
     {
