@@ -3,6 +3,8 @@
 
 package rufood.model.users;
 
+import rufood.util.Validator;
+
 public class Address 
 {
     private String street;
@@ -49,8 +51,13 @@ public class Address
         return distance;
     }
 
-    // Implementar validate() quando Validator estiver implementado
-
+    public void validate()
+    {
+        Validator.validateRequired(street, "rua");
+        Validator.validateRequired(number, "número");
+        Validator.validateRequired(district, "distrito");
+    }
+    
     @Override 
     public String toString()
     {
