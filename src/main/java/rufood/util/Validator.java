@@ -5,12 +5,15 @@ package rufood.util;
 
 public final class Validator 
 {
+    private static final int[] CNPJ_WEIGHTS_FIRST = {5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2};
+    private static final int[] CNPJ_WEIGHTS_SECOND = {6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2};
+
     // construtor privado, já que a classe é final
     private Validator() { }
 
     public static boolean isValidCpf(String cpf)
     {
-        // pode ser inserido no formato 12345678912 ou 123-456-789-12
+        // pode ser inserido com ou sem pontuação
         if (cpf == null || !cpf.matches("\\d{3}\\.?\\d{3}\\.?\\d{3}\\-?\\d{2}"))
             return false;
 
@@ -49,6 +52,44 @@ public final class Validator
         if (remainder < 2)
             return 0;
         
+        return 11 - remainder;
+    }
+
+    public static boolean isValidCnpj(String cnpj)
+    {
+        // pode ser inserido com ou sem pontuação
+        if (cnpj == null || !cnpj.matches("\\d{2}\\.?\\d{3}\\.?\\d{3}/?\\d{4}-?\\d{2}"))
+            return false;
+
+        
+        // remove '.' ou '-' ou '\' caso cpf seja inserido dessa forma
+        String digits = cnpj.replaceAll("\\D", "");
+
+        if (allDigitsEquals(digits))
+            return false;
+
+        int first = cnpjCheckDigits(digits, CNPJ_WEIGHTS_FIRST);
+        int second = cnpjCheckDigits(digits, CNPJ_WEIGHTS_SECOND);
+
+        // verifica se os 2 últimos valores estão de acordo com a lógica
+        return digits.charAt(13) - '0' == first && digits.charAt(14) - '0' == second;
+    }
+
+    private static int cnpjCheckDigits(String digits, int [] weights)
+    {
+        int sum = 0;
+
+        for (int i = 0; i < weights.length; i++)
+        {
+            // mesma lógica do cpf: os últimos 2 dígitos do cnpj são baseados nos anteriores: são o resto da divisão da soma ponderada (com os pesos já pré-estabelecidos) deles por 11.
+            sum += (digits.charAt(i) - '0') * weights[i];
+        }
+
+        int remainder = sum % 11;
+
+        if (remainder < 2)
+            return 0;
+
         return 11 - remainder;
     }
 }
