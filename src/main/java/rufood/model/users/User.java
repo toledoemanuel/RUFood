@@ -4,15 +4,20 @@
 package rufood.model.users;
 
 import java.util.UUID;
+
+import rufood.util.Validator;
+
 import java.util.List;
 
-import rufood.exception.AuthenticationException;
+import rufood.exception.ValidationException;
 import rufood.model.orders.Order;
 import rufood.util.PasswordHasher;
 
 public abstract class User implements Identifiable
 {
     private static final int MIN_PASSWORD_LENGTH = 6;
+
+    private static final String EMAIL_PATTERN = "[^@\\s]+@[^@\\s]+";
 
     private String id;
     private String name;
@@ -38,7 +43,7 @@ public abstract class User implements Identifiable
     private void validatePassowrd(String password)
     {
         if (password == null || password.length() < MIN_PASSWORD_LENGTH)
-            throw new AuthenticationException("A senha deve ter no mínimo " + MIN_PASSWORD_LENGTH + " caracteres.");
+            throw new ValidationException("A senha deve ter no mínimo " + MIN_PASSWORD_LENGTH + " caracteres.");
     }
 
     public String getName() { return name; }
@@ -68,7 +73,18 @@ public abstract class User implements Identifiable
         return this.email.equalsIgnoreCase(email) && this.password.equals(PasswordHasher.hash(password));
     }
 
-    // Implementar validate() quando Validator estiver implementado
+    public void validate()
+    {
+        Validator.validateName(name);
+
+        Validator.validateRequired(email, "E-mail");
+        // exige que tenha o '@' e que tenha caracter antes e depois dele. Só o .contains("@") ficaria simples demais
+        if (!email.matches(EMAIL_PATTERN))
+            throw new ValidationException("O e-mail deve ter o formato nome@domino");
+
+        Validator.validateRequired(phone, "Telefone");
+        Validator.validateRequired(password, "Senha");
+    }
 
     public abstract UserType getType();
 
