@@ -12,28 +12,33 @@ import rufood.util.PasswordHasher;
 
 public abstract class User implements Identifiable
 {
+    private static final int MIN_PASSWORD_LENGTH = 6;
+
     private String id;
     private String name;
     private String email;
     private String phone;
     private String password;
 
-    private static final int MIN_PASSWORD_LENGTH = 6;
-
     protected User() { }
 
     protected User(String name, String email, String password, String phone)
     {
-        if (password == null || password.length() < MIN_PASSWORD_LENGTH)
-            throw new AuthenticationException("A senha deve ter no mínimo " + MIN_PASSWORD_LENGTH + " caracteres.");
+        validatePassowrd(password);
 
         // Gera um id aleatório para cada objeto
         this.id = UUID.randomUUID().toString();
 
         this.name = name;
-        this.email = email;
-        this.password = password;
+        this.email = (email == null) ? null : email.trim();
+        this.password = PasswordHasher.hash(password);
         this.phone = phone;
+    }
+
+    private void validatePassowrd(String password)
+    {
+        if (password == null || password.length() < MIN_PASSWORD_LENGTH)
+            throw new AuthenticationException("A senha deve ter no mínimo " + MIN_PASSWORD_LENGTH + " caracteres.");
     }
 
     public String getName() { return name; }
@@ -42,13 +47,17 @@ public abstract class User implements Identifiable
     
     public String getEmail() { return email; }
     
-    public void setEmail(String email) { this.email = email.trim(); }
-    
+    public void setEmail(String email) { this.email = (email == null) ? null : email.trim(); }    
+
     public String getPhone() { return phone; }
     
     public void setPhone(String phone) { this.phone = phone; }
 
-    public void changePassword(String newHash) { this.password = newHash; }
+    public void changePassword(String newPassword) 
+    {
+        validatePassowrd(newPassword);
+        this.password = PasswordHasher.hash(newPassword); 
+    }
 
     public boolean authenticate(String email, String password)
     {
