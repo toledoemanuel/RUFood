@@ -6,6 +6,8 @@ package rufood.model.users;
 import java.util.ArrayList;
 import java.util.List;
 
+import rufood.util.Validator;
+import rufood.exception.ValidationException;
 import rufood.model.orders.Order;
 
 public class Restaurant extends User
@@ -53,6 +55,23 @@ public class Restaurant extends User
     public Address getAddress() { return address; }
 
     public void setAddress(Address address) { this.address = address; }
+
+    @Override 
+    public void validate()
+    {
+        super.validate();
+
+        if (!Validator.isValidCnpj(cnpj))
+            throw new ValidationException("CNPJ inválido.");
+
+        if (address == null)
+            throw new ValidationException("Endereço inválido.");
+        address.validate();
+
+        Validator.validateRequired(foodType, "tipo de comida");
+        Validator.validateRequired(openingHours, "horário de abertura");
+        Validator.validatePositive(maxActiveOrders, "limite de pedidos");
+    }
 
     @Override
     public UserType getType() { return UserType.RESTAURANT; }
