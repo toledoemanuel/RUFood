@@ -45,8 +45,8 @@ public class AuthService
 
         // verifica se o email está de fato disponível (não está sendo utilizado)
         ensureEmailAvailable(user.getEmail(), null);
+        user.validate();
         
-        // TODO: user.validate() quando estiver feito
         // TODO: userRepository.save(user) quando estiver pronto
     }
 
@@ -60,11 +60,11 @@ public class AuthService
 
         // verifica se o email está vazio
         requireEmail(user.getEmail());
-
+        user.validate();
+        
         // verifica se o email está de fato disponível (não está sendo utilizado)
         ensureEmailAvailable(user.getEmail(), user.getId());
 
-        // TODO: user.validate() quando estiver feito
         // TODO: userRepository.save() quando estiver pronto
     }
 
