@@ -6,6 +6,8 @@ package rufood.model.users;
 import java.util.ArrayList;
 import java.util.List;
 
+import rufood.util.Validator;
+import rufood.exception.ValidationException;
 import rufood.model.orders.Order;
 
 public class Courier extends User
@@ -41,6 +43,18 @@ public class Courier extends User
     public int getMaxVolume() { return maxVolume; }
 
     public void setMaxVolume(int maxVolume) { this.maxVolume = maxVolume; } 
+
+    @Override 
+    public void validate()
+    {
+        super.validate();
+
+        if (!Validator.isValidCpf(cpf))
+            throw new ValidationException("CPF inválido.");
+
+        Validator.validatePositive(minDeliveryFee, "taxa mínima de entrega");
+        Validator.validatePositive(maxVolume, "volume máximo de entrega");
+    }
 
     @Override
     public UserType getType() { return UserType.COURIER; }
