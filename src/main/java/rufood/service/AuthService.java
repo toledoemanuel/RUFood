@@ -40,9 +40,6 @@ public class AuthService
 
     public void register(User user)
     {
-        // Verifica se o email está vazio
-        requireEmail(user.getEmail());
-
         // verifica se o email está de fato disponível (não está sendo utilizado)
         ensureEmailAvailable(user.getEmail(), null);
         user.validate();
@@ -57,13 +54,10 @@ public class AuthService
         // falta implementar o findById
         if (userRepository.findById(user.getId()).isEmpty())
             throw new AuthenticationException("Conta não encontrada.");
-
-        // verifica se o email está vazio
-        requireEmail(user.getEmail());
-        user.validate();
         
         // verifica se o email está de fato disponível (não está sendo utilizado)
         ensureEmailAvailable(user.getEmail(), user.getId());
+        user.validate();
 
         // TODO: userRepository.save() quando estiver pronto
     }
@@ -89,12 +83,6 @@ public class AuthService
     private boolean isCurrentUser(User user)
     {
         return currentUser != null && currentUser.getId().equals(user.getId());
-    }
-    
-    private void requireEmail(String email)
-    {
-        if (email == null || email.isBlank())
-            throw new AuthenticationException("O e-mail é obrigatório.");
     }
 
     private void ensureEmailAvailable(String email, String ownerId)
