@@ -3,6 +3,8 @@
 
 package rufood.util;
 
+import rufood.exception.ValidationException;
+
 public final class Validator 
 {
     private static final int[] CNPJ_WEIGHTS_FIRST = {5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2};
@@ -27,7 +29,7 @@ public final class Validator
         int second = cpfCheckDigits(digits, 10);
 
         // verifica se os ultimos 2 valores estão de acordo com a lógica
-        return digits.charAt(10) - '0' == first && digits.charAt(11) - '0' == second;
+        return digits.charAt(9) - '0' == first && digits.charAt(10) - '0' == second;
     }
 
     private static boolean allDigitsEquals(String digits)
@@ -62,7 +64,7 @@ public final class Validator
             return false;
 
         
-        // remove '.' ou '-' ou '\' caso cpf seja inserido dessa forma
+        // remove '\' caso cnpj seja inserido dessa forma
         String digits = cnpj.replaceAll("\\D", "");
 
         if (allDigitsEquals(digits))
@@ -72,7 +74,7 @@ public final class Validator
         int second = cnpjCheckDigits(digits, CNPJ_WEIGHTS_SECOND);
 
         // verifica se os 2 últimos valores estão de acordo com a lógica
-        return digits.charAt(13) - '0' == first && digits.charAt(14) - '0' == second;
+        return digits.charAt(12) - '0' == first && digits.charAt(13) - '0' == second;
     }
 
     private static int cnpjCheckDigits(String digits, int [] weights)
@@ -91,5 +93,26 @@ public final class Validator
             return 0;
 
         return 11 - remainder;
+    }
+
+    public static void validateName(String name)
+    {
+        if (name == null || name.trim().length() < 2)
+            throw new ValidationException("O nome deve ter pelo menos 2 caracteres.");
+    }
+
+    public static void validatePositive(double value, String field)
+    {
+        // verifica caso uma eventual entrada do usuário em um determinado campo numérico não seja positiva
+        // o formato !(value > 0) também verifica NaN.
+        if (!(value > 0))
+            throw new ValidationException("O campo " + field + " deve ser maior que 0.");
+    }
+
+    public static void validateRequired(String value, String field)
+    {
+        // verifica caso uma eventual entrada do usuário em um determinado campo de texto esteja vazio.
+        if (value == null || value.isBlank())
+            throw new ValidationException("O campo " + field + " é obrigatório.");
     }
 }
