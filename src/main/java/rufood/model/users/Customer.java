@@ -8,6 +8,7 @@ import java.util.List;
 
 import rufood.exception.ValidationException;
 import rufood.model.orders.Order;
+import rufood.util.Validator;
 
 public class Customer extends User
 {
@@ -46,6 +47,9 @@ public class Customer extends User
     public void validate()
     {
         super.validate();
+
+        if (!Validator.isValidCpf(cpf))
+            throw new ValidationException("CPF inválido.");
 
         if (addresses.isEmpty())
             throw new ValidationException("O cliente deve ter pelo menos um endereço.");
