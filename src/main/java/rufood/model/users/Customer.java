@@ -6,6 +6,7 @@ package rufood.model.users;
 import java.util.ArrayList;
 import java.util.List;
 
+import rufood.exception.ValidationException;
 import rufood.model.orders.Order;
 
 public class Customer extends User
@@ -39,6 +40,22 @@ public class Customer extends User
         if (addresses.size() <= 1)
             throw new IllegalStateException("O cliente deve ter pelo menos um endereço.");
         addresses.remove(address);
+    }
+
+    @Override 
+    public void validate()
+    {
+        super.validate();
+
+        if (addresses.isEmpty())
+            throw new ValidationException("O cliente deve ter pelo menos um endereço.");
+
+        for (Address address : addresses)
+        {
+            if (address == null)
+                throw new ValidationException("Endereço inválido.");
+            address.validate();
+        }
     }
 
     @Override
