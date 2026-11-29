@@ -4,7 +4,7 @@ import java.util.List;
 
 import rufood.model.users.User;
 
-public class UserRepository 
+public class UserRepository
 {
 
     public User findByEmail(String email)

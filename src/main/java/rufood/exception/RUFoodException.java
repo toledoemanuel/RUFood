@@ -2,7 +2,7 @@
 // Matrícula: 202535025
 package rufood.exception;
 
-public class RUFoodException extends RuntimeException{
+public class RUFoodException extends Exception{
     public RUFoodException(String message){
         super(message);
     }

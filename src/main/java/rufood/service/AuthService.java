@@ -18,8 +18,7 @@ public class AuthService
         this.userRepository = userRepository;
     }
 
-    public User login (String email, String password) 
-    {
+    public User login (String email, String password) throws AuthenticationException {
         // preciso verificar, pois na linha abaixo eu uso o método email.trim(), caso o email seja null, dá problema
         if (email == null)
                 throw new AuthenticationException("E-mail ou senha inválidos.");
@@ -38,8 +37,7 @@ public class AuthService
 
     public User getCurrentUser() { return currentUser; }
 
-    public void register(User user)
-    {
+    public void register(User user) throws AuthenticationException {
         // verifica se o email está de fato disponível (não está sendo utilizado)
         ensureEmailAvailable(user.getEmail(), null);
         user.validate();
@@ -47,8 +45,7 @@ public class AuthService
         // TODO: userRepository.save(user) quando estiver pronto
     }
 
-    public void updateAccount(User user)
-    {
+    public void updateAccount(User user) throws AuthenticationException {
         requireOwnAccount(user);
 
         // falta implementar o findById
@@ -62,8 +59,7 @@ public class AuthService
         // TODO: userRepository.save() quando estiver pronto
     }
 
-    public void deleteAccount(User user)
-    {
+    public void deleteAccount(User user) throws AuthenticationException {
         requireOwnAccount(user);
         
         // falta implementar o delete
@@ -73,8 +69,7 @@ public class AuthService
         currentUser = null;
     }
 
-    private void requireOwnAccount(User user)
-    {
+    private void requireOwnAccount(User user) throws AuthenticationException {
         // garante que o usuário só altera ou remove a própria conta
         if (!isCurrentUser(user))
             throw new AuthenticationException("Você só pode alterar a sua própria conta.");
@@ -85,8 +80,7 @@ public class AuthService
         return currentUser != null && currentUser.getId().equals(user.getId());
     }
 
-    private void ensureEmailAvailable(String email, String ownerId)
-    {
+    private void ensureEmailAvailable(String email, String ownerId) throws AuthenticationException {
         // falta implementar o findAll()
         for (User other : userRepository.findAll())
         {
