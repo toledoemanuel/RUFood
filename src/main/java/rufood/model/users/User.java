@@ -28,7 +28,7 @@ public abstract class User implements Identifiable
     protected User() { }
 
     protected User(String name, String email, String password, String phone) throws ValidationException {
-        validatePassowrd(password);
+        validatePassword(password);
 
         // Gera um id aleatório para cada objeto
         this.id = UUID.randomUUID().toString();
@@ -39,7 +39,7 @@ public abstract class User implements Identifiable
         this.phone = phone;
     }
 
-    private void validatePassowrd(String password) throws ValidationException {
+    private void validatePassword(String password) throws ValidationException {
         if (password == null || password.length() < MIN_PASSWORD_LENGTH)
             throw new ValidationException("A senha deve ter no mínimo " + MIN_PASSWORD_LENGTH + " caracteres.");
     }
@@ -57,7 +57,7 @@ public abstract class User implements Identifiable
     public void setPhone(String phone) { this.phone = phone; }
 
     public void changePassword(String newPassword) throws ValidationException {
-        validatePassowrd(newPassword);
+        validatePassword(newPassword);
         this.password = PasswordHasher.hash(newPassword); 
     }
 
