@@ -19,8 +19,7 @@ public class Courier extends User
     
     public Courier() { }
 
-    public Courier(String name, String email, String password, String phone, String cpf, double minDeliveryFee, int maxVolume)
-    {
+    public Courier(String name, String email, String password, String phone, String cpf, double minDeliveryFee, int maxVolume) throws ValidationException {
         super(name, email, password, phone);
         this.cpf = cpf;
         this.minDeliveryFee = minDeliveryFee;
@@ -45,8 +44,7 @@ public class Courier extends User
     public void setMaxVolume(int maxVolume) { this.maxVolume = maxVolume; } 
 
     @Override 
-    public void validate()
-    {
+    public void validate() throws ValidationException {
         super.validate();
 
         if (!Validator.isValidCpf(cpf))
