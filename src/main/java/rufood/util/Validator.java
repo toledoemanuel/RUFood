@@ -112,7 +112,7 @@ public final class Validator
     // validação para BigDecimal (sobrecarga)
     public static void validatePositive(BigDecimal value, String field) throws ValidationException
     {
-        if (!(value.signum() <= 0))
+        if (value.signum() <= 0)
             throw new ValidationException("O campo " + field + " deve ser maior que 0.");
     }
 
