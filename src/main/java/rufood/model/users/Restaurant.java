@@ -1,11 +1,14 @@
 // Autor: Emanuel Nunes Gonçalves Toledo
-// Matrícula: 202535022
+// Co-autor: Lucas de Castro Rocha
+// Matrícula: 202535022 e 202576026
 
 package rufood.model.users;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import rufood.model.menus.Menu;
+import rufood.model.orders.Coupon;
 import rufood.util.Validator;
 import rufood.exception.ValidationException;
 import rufood.model.orders.Order;
@@ -18,8 +21,15 @@ public class Restaurant extends User {
     private boolean open;
     private int maxActiveOrders;
     private Address address;
+    private Menu menu;
+    private List<Coupon> coupons;
 
+
+    // construtor padrão: necessário para desserialização (persistência) e testes,
+    // inicializa o cardápio e a lista de cupons vazios
     public Restaurant() {
+        this.menu = new Menu();
+        this.coupons = new ArrayList<>();
     }
 
     public Restaurant(String name, String email, String password, String phone, String cnpj, String foodType, String openingHours, int maxActiveOrders, Address address)
@@ -32,6 +42,9 @@ public class Restaurant extends User {
         setMaxActiveOrders(maxActiveOrders);
         setAddress(address);
         open = false;
+        this.menu = new Menu();
+        this.coupons = new ArrayList<>();
+
     }
 
     public String getCnpj() {
@@ -76,6 +89,7 @@ public class Restaurant extends User {
 
     public void setMaxActiveOrders(int maxActiveOrders) throws ValidationException {
         Validator.validatePositive(maxActiveOrders, "limite de pedidos");
+        this.maxActiveOrders = maxActiveOrders;
     }
 
     public Address getAddress() {
@@ -86,6 +100,48 @@ public class Restaurant extends User {
         if (address == null)
             throw new ValidationException("Endereço inválido.");
         this.address = address;
+    }
+
+    public Menu getMenu(){
+        return menu;
+    }
+
+    public void setMenu(Menu menu) throws ValidationException{
+        if(menu == null){
+            throw new ValidationException("Cardápio inválido.");
+        }
+        this.menu = menu;
+    }
+
+    public List<Coupon> getCoupons(){
+        return coupons;
+    }
+
+    public void addCoupon(Coupon coupon) throws ValidationException{
+        if(coupon == null){
+            throw new ValidationException("O cupom não pode ser nulo.");
+        }
+        if(this.coupons.contains(coupon)){ // usa o equals dos cupons pra impedir codigos repetidos
+            throw new ValidationException("Já existe um cupom cadastrado com esse código.");
+        }
+        this.coupons.add(coupon);
+    }
+
+    public void removeCoupon(Coupon coupon){
+        this.coupons.remove(coupon);
+    }
+
+    public Coupon findCoupon(String code){
+        if(code == null || code.isBlank()){
+            return null;
+        }
+        String normalizedCode = code.trim().toUpperCase();
+        for(Coupon coupon : this.coupons){
+            if(coupon.getCode().equals(normalizedCode)){
+                return coupon;
+            }
+        }
+        return null;
     }
 
     @Override
