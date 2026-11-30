@@ -1,5 +1,6 @@
 // Autor: Emanuel Nunes Gonçalves Toledo
-// Matrícula: 202535022
+// Co-autor: Enzo Neves Barata
+// Matrícula: 202535022 e 202535023
 
 package rufood.model.users;
 
