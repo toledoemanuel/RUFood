@@ -189,32 +189,35 @@ public class Order implements Identifiable, Serializable {
     }
 
     // --- CONTROLE DE STATUS ---
-    private void changeStatus(OrderStatus newStatus) {
+    private void changeStatus(OrderStatus newStatus) throws InvalidStatusTransitionException {
         if (!status.canTransitionTo(newStatus))
-            throw new RuntimeException("Não se pode regredir ou pular o status de um pedido.");
+            throw new InvalidStatusTransitionException("Não se pode regredir ou pular o status de um pedido.");
         status = newStatus;
     }
 
-    public void sendToRestaurant() {
+    public void sendToRestaurant() throws InvalidStatusTransitionException {
         changeStatus(OrderStatus.AWAITING_ACCEPTANCE);
     }
 
-    public void accept() {
+    public void accept() throws InvalidStatusTransitionException {
         changeStatus(OrderStatus.PREPARING);
     }
 
-    public void reject() {
+    // o reembolso ao cliente é feito pela camada de serviço
+    public void reject() throws InvalidStatusTransitionException {
         changeStatus(OrderStatus.REJECTED);
         // TODO: devolver valor ao cliente
     }
 
-    public void finishDelivery(String code) throws InvalidDeliveryCodeException {
-        if (!code.equals(deliveryCode)) throw new InvalidDeliveryCodeException("Código de entrega não coincide.");
+    public void finishDelivery(String code) throws InvalidDeliveryCodeException, InvalidStatusTransitionException {
+        if (!deliveryCode.equals(code)) throw new InvalidDeliveryCodeException("Código de entrega não coincide.");
         changeStatus(OrderStatus.DELIVERED);
     }
 
-    public void dispatch() {
-        if (courier != null) changeStatus(OrderStatus.OUT_FOR_DELIVERY);
+    public void dispatch() throws InvalidStatusTransitionException {
+        if (courier == null)
+            throw new InvalidStatusTransitionException("O pedido não pode sair para entrega sem um motoboy.");
+        changeStatus(OrderStatus.OUT_FOR_DELIVERY);
     }
 
     @Override
