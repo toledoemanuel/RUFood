@@ -1,5 +1,5 @@
-// Autor: Emanuel Nunes Gonçalves Toledo
-// Matrícula: 202535022
+// Autor: Enzo Neves Barata e Emanuel Nunes Gonçalves Toledo
+// Matrícula: 202535023 e 202535022
 
 package rufood.model.users;
 
@@ -21,15 +21,20 @@ public class Courier extends User
 
     public Courier(String name, String email, String password, String phone, String cpf, double minDeliveryFee, int maxVolume) throws ValidationException {
         super(name, email, password, phone);
-        this.cpf = cpf;
-        this.minDeliveryFee = minDeliveryFee;
-        this.maxVolume = maxVolume;
-        this.available = true;
+        setCpf(cpf);
+        setAvailable(true);
+        setMinDeliveryFee(minDeliveryFee);
+        setMaxVolume(maxVolume);
     }
 
     public String getCpf() { return cpf; }
 
-    public void setCpf(String cpf) { this.cpf = cpf; }
+    public void setCpf(String cpf) throws ValidationException {
+        if (!Validator.isValidCpf(cpf))
+            throw new ValidationException("CPF inválido.");
+
+        this.cpf = cpf;
+    }
     
     public boolean isAvailable() { return available; }
 
@@ -37,21 +42,16 @@ public class Courier extends User
     
     public double getMinDeliveryFee() { return minDeliveryFee; }
     
-    public void setMinDeliveryFee(double minDeliveryFee) { this.minDeliveryFee = minDeliveryFee; }
+    public void setMinDeliveryFee(double minDeliveryFee) throws ValidationException {
+        Validator.validatePositive(minDeliveryFee, "taxa mínima de entrega");
+        this.minDeliveryFee = minDeliveryFee;
+    }
     
     public int getMaxVolume() { return maxVolume; }
 
-    public void setMaxVolume(int maxVolume) { this.maxVolume = maxVolume; } 
-
-    @Override 
-    public void validate() throws ValidationException {
-        super.validate();
-
-        if (!Validator.isValidCpf(cpf))
-            throw new ValidationException("CPF inválido.");
-
-        Validator.validatePositive(minDeliveryFee, "taxa mínima de entrega");
+    public void setMaxVolume(int maxVolume) throws ValidationException {
         Validator.validatePositive(maxVolume, "volume máximo de entrega");
+        this.maxVolume = maxVolume;
     }
 
     @Override
