@@ -53,7 +53,6 @@ public class Address
     
     public void setX(int x) throws ValidationException
     {
-        Validator.validatePositive(x, "coordenada x"); 
         this.x = x; 
     }
 
@@ -61,7 +60,6 @@ public class Address
 
     public void setY(int y) throws ValidationException
     {
-        Validator.validatePositive(x, "coordenada y"); 
         this.y = y; 
     }
 
