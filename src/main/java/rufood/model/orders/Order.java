@@ -9,6 +9,7 @@ import rufood.model.users.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.ArrayList;
 
 public class Order implements Identifiable {
@@ -24,11 +25,48 @@ public class Order implements Identifiable {
     private Coupon coupon;
     private Rating rating;
 
-    private ArrayList<OrderItem> items;
+    private List<OrderItem> items;
 
     // --- GETTERS ---
+    public String getDeliveryCode() {
+        return deliveryCode;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
     public OrderStatus getStatus() {
         return status;
+    }
+
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public Address getDeliveryAddress() {
+        return deliveryAddress;
+    }
+
+    public Restaurant getRestaurant() {
+        return restaurant;
+    }
+
+    public Courier getCourier() {
+        return courier;
+    }
+
+    public Coupon getCoupon() {
+        return coupon;
+    }
+
+    public Rating getRating() {
+        return rating;
+    }
+
+    // retorna uma cópia por motivos de encapsulamento
+    public List<OrderItem> getItems() {
+        return new ArrayList<>(items);
     }
 
     public int getVolume() {
@@ -40,18 +78,28 @@ public class Order implements Identifiable {
     }
 
     public int getDistance() {
-
+        return restaurant.getAddress().distanceTo(deliveryAddress);
     }
 
-    public BigDecimal calculateTotal() {
+    public BigDecimal getSubtotal() {
         BigDecimal subtotal = BigDecimal.ZERO;
         for (OrderItem item : items) {
             subtotal = subtotal.add(item.getSubtotal());
         }
+        return subtotal;
+    }
 
-        BigDecimal discount = coupon.calculateDiscount(subtotal);
+    public BigDecimal getDeliveryFee() {
+        return DeliveryFeeCalculator.calculate(getDistance());
+    }
 
-        return subtotal + delivery - discount;
+    public BigDecimal getDiscount() {
+        if (coupon == null) return BigDecimal.ZERO;
+        return coupon.calculateDiscount(getSubtotal());
+    }
+
+    public BigDecimal calculateTotal() {
+        return getSubtotal().add(getDeliveryFee()).subtract(getDiscount());
     }
 
     // --- GERENCIAR ---
