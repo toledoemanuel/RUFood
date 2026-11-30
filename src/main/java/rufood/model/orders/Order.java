@@ -136,12 +136,40 @@ public class Order implements Identifiable {
     }
 
     // --- GERENCIAR ---
-    public void addItem(MenuItem item, int quantity) {
+    public void addItem(MenuItem item, int quantity) throws ValidationException {
+        if (status != OrderStatus.AWAITING_ACCEPTANCE)
+            throw new IllegalStateException("Não é possível alterar os itens de um pedido já aceito.");
+        if (item == null)
+            throw new ValidationException("Item inválido.");
+        if (!item.isAvailable())
+            throw new ValidationException("O item " + item.getName() + " não está disponível.");
 
+        // se o item já está no pedido, soma a quantidade em vez de criar outra linha
+        for (OrderItem orderItem : items) {
+            if (orderItem.getMenuItem().equals(item)) {
+                orderItem.setQuantity(orderItem.getQuantity() + quantity);
+                return;
+            }
+        }
+
+        items.add(new OrderItem(item, quantity));
     }
 
     public void removeItem(MenuItem item) {
+        if (status != OrderStatus.AWAITING_ACCEPTANCE)
+            throw new RuntimeException("Não é possível alterar os itens de um pedido já aceito.");
 
+        for (OrderItem orderItem : items) {
+            // encontrar o igual
+            if (orderItem.getMenuItem().equals(item)) {
+                if (items.size() <= 1)
+                    throw new RuntimeException("O pedido deve ter pelo menos um item.");
+                items.remove(orderItem);
+                return;
+            }
+        }
+
+        throw new RuntimeException("O item não está no pedido.");
     }
 
     public void assignCourier(Courier courier) {
