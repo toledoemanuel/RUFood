@@ -3,6 +3,7 @@
 
 package rufood.model.users;
 
+import rufood.exception.ValidationException;
 import rufood.util.Validator;
 
 public class Address 
@@ -51,8 +52,7 @@ public class Address
         return distance;
     }
 
-    public void validate()
-    {
+    public void validate() throws ValidationException {
         Validator.validateRequired(street, "rua");
         Validator.validateRequired(number, "número");
         Validator.validateRequired(district, "distrito");

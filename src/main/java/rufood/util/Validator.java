@@ -95,22 +95,19 @@ public final class Validator
         return 11 - remainder;
     }
 
-    public static void validateName(String name)
-    {
+    public static void validateName(String name) throws ValidationException {
         if (name == null || name.trim().length() < 2)
             throw new ValidationException("O nome deve ter pelo menos 2 caracteres.");
     }
 
-    public static void validatePositive(double value, String field)
-    {
+    public static void validatePositive(double value, String field) throws ValidationException {
         // verifica caso uma eventual entrada do usuário em um determinado campo numérico não seja positiva
         // o formato !(value > 0) também verifica NaN.
         if (!(value > 0))
             throw new ValidationException("O campo " + field + " deve ser maior que 0.");
     }
 
-    public static void validateRequired(String value, String field)
-    {
+    public static void validateRequired(String value, String field) throws ValidationException {
         // verifica caso uma eventual entrada do usuário em um determinado campo de texto esteja vazio.
         if (value == null || value.isBlank())
             throw new ValidationException("O campo " + field + " é obrigatório.");

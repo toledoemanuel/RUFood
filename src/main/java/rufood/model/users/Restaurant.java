@@ -57,8 +57,7 @@ public class Restaurant extends User
     public void setAddress(Address address) { this.address = address; }
 
     @Override 
-    public void validate()
-    {
+    public void validate() throws ValidationException {
         super.validate();
 
         if (!Validator.isValidCnpj(cnpj))
