@@ -8,5 +8,14 @@ public enum OrderStatus {
     PREPARING,
     OUT_FOR_DELIVERY,
     DELIVERED,
-    REJECTED
+    REJECTED;
+
+    public boolean canTransitionTo(OrderStatus next) {
+        return switch (this) {
+            case AWAITING_ACCEPTANCE -> next == PREPARING || next == REJECTED;
+            case PREPARING -> next == OUT_FOR_DELIVERY;
+            case OUT_FOR_DELIVERY -> next == DELIVERED;
+            case DELIVERED, REJECTED -> false;
+        };
+    }
 }
