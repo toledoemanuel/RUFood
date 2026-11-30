@@ -182,7 +182,7 @@ public class Order implements Identifiable, Serializable {
 
     public void applyCoupon(Coupon coupon) throws InvalidCouponException {
         if (status != OrderStatus.DRAFT)
-            throw new RuntimeException("Não é possível alterar os itens de um pedido já enviado.");
+            throw new RuntimeException("Não é possível alterar o cupom um pedido já enviado.");
         if (coupon == null)
             throw new InvalidCouponException("Cupom inválido.");
 
