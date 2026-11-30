@@ -5,6 +5,7 @@ package rufood.model.users;
 
 import java.util.UUID;
 
+import org.apache.commons.validator.routines.EmailValidator;
 import rufood.util.Validator;
 
 import java.util.List;
@@ -16,8 +17,6 @@ import rufood.util.PasswordHasher;
 public abstract class User implements Identifiable
 {
     private static final int MIN_PASSWORD_LENGTH = 6;
-
-    private static final String EMAIL_PATTERN = "[^@\\s]+@[^@\\s]+";
 
     private String id;
     private String name;
@@ -74,9 +73,9 @@ public abstract class User implements Identifiable
         Validator.validateName(name);
 
         Validator.validateRequired(email, "E-mail");
-        // exige que tenha o '@' e que tenha caracter antes e depois dele. Só o .contains("@") ficaria simples demais
-        if (!email.matches(EMAIL_PATTERN))
-            throw new ValidationException("O e-mail deve ter o formato nome@domino");
+        // usando a biblioteca Apache Commons: https://stackoverflow.com/questions/624581/what-is-the-best-java-email-address-validation-method
+        if (!EmailValidator.getInstance().isValid(email))
+            throw new ValidationException("O e-mail deve ter um formato válido.");
 
         Validator.validateRequired(phone, "Telefone");
         Validator.validateRequired(password, "Senha");
