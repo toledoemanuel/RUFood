@@ -13,9 +13,11 @@ public class OrderItem {
     private final MenuItem menuItem;
 
     private int quantity;
-    private final BigDecimal unitPrice = BigDecimal.ZERO;
+    private final BigDecimal unitPrice;
 
     public OrderItem(MenuItem item, int quantity) throws ValidationException {
+        if (item == null)
+            throw new ValidationException("Item inválido.");
         menuItem = item;
         setQuantity(quantity);
         unitPrice = item.getPrice();
