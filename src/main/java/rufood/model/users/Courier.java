@@ -3,6 +3,7 @@
 
 package rufood.model.users;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,12 +15,13 @@ public class Courier extends User
 {
     private String cpf;
     private boolean available;
-    private double minDeliveryFee;
+    private BigDecimal minDeliveryFee;
     private int maxVolume;
     
     public Courier() { }
 
-    public Courier(String name, String email, String password, String phone, String cpf, double minDeliveryFee, int maxVolume) throws ValidationException {
+    public Courier(String name, String email, String password, String phone, String cpf, BigDecimal minDeliveryFee, int maxVolume) throws ValidationException 
+    {
         super(name, email, password, phone);
         setCpf(cpf);
         setAvailable(true);
@@ -29,7 +31,8 @@ public class Courier extends User
 
     public String getCpf() { return cpf; }
 
-    public void setCpf(String cpf) throws ValidationException {
+    public void setCpf(String cpf) throws ValidationException 
+    {
         if (!Validator.isValidCpf(cpf))
             throw new ValidationException("CPF inválido.");
 
@@ -40,16 +43,18 @@ public class Courier extends User
 
     public void setAvailable(boolean available) { this.available = available; }
     
-    public double getMinDeliveryFee() { return minDeliveryFee; }
+    public BigDecimal getMinDeliveryFee() { return minDeliveryFee; }
     
-    public void setMinDeliveryFee(double minDeliveryFee) throws ValidationException {
+    public void setMinDeliveryFee(BigDecimal minDeliveryFee) throws ValidationException 
+    {
         Validator.validatePositive(minDeliveryFee, "taxa mínima de entrega");
         this.minDeliveryFee = minDeliveryFee;
     }
     
     public int getMaxVolume() { return maxVolume; }
 
-    public void setMaxVolume(int maxVolume) throws ValidationException {
+    public void setMaxVolume(int maxVolume) throws ValidationException 
+    {
         Validator.validatePositive(maxVolume, "volume máximo de entrega");
         this.maxVolume = maxVolume;
     }
