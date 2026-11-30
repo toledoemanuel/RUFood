@@ -4,10 +4,7 @@ package rufood.persistence;
 import rufood.exception.PersistenceException;
 import rufood.model.users.Identifiable;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.ObjectOutputStream;
-import java.io.IOException;
+import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
@@ -17,10 +14,10 @@ import java.util.ArrayList;
 
 public abstract class FileRepository <T extends Identifiable> implements Repository<T>{
     protected Map<String, T> data = new HashMap<>();
-    private final String filePath = getClass().getSimpleName();
+    private final String key = getClass().getSimpleName();
     private static final String FILE_PATH = "rufood.data";
     private static final Map<String, Map<String, ?>> shared = new HashMap<>();
-    public FileRepository(){shared.put(filePath, data);}
+    public FileRepository(){shared.put(key, data);}
     @Override
     public List<T> findAll() {return new ArrayList<>(data.values());}
     @Override
@@ -38,9 +35,20 @@ public abstract class FileRepository <T extends Identifiable> implements Reposit
         }
     }
     @Override
-    public void load()throws PersistenceException{
+    public void load() throws PersistenceException {
         if(Files.notExists(Path.of(FILE_PATH))) return;
-
+        try(ObjectInputStream reader = new ObjectInputStream(new FileInputStream(FILE_PATH))){
+            Map<String, Map<String, ?>> loaded = (Map<String, Map<String, ?>>) reader.readObject();
+            for (String name : shared.keySet()) {
+                if (loaded.containsKey(name)) {
+                    Map<String, Object> current = (Map<String, Object>) shared.get(name);
+                    current.clear();
+                    current.putAll(loaded.get(name));
+                }
+            }
+        } catch (IOException | ClassCastException | ClassNotFoundException e){
+            throw new PersistenceException("Erro no processo de carregamento dos arquivos.", e);
+        }
     }
 
 
