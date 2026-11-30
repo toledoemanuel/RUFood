@@ -196,7 +196,12 @@ public class Order implements Identifiable, Serializable {
         status = newStatus;
     }
 
-    public void sendToRestaurant() throws InvalidStatusTransitionException {
+    public void sendToRestaurant() throws InvalidStatusTransitionException, RestaurantUnavailableException {
+        if (status != OrderStatus.DRAFT)
+            throw new InvalidStatusTransitionException("O pedido já foi enviado ao restaurante.");
+        if (!restaurant.isOpen())
+            throw new RestaurantUnavailableException("O restaurante " + restaurant.getName() + " está fechado.");
+
         changeStatus(OrderStatus.AWAITING_ACCEPTANCE);
     }
 

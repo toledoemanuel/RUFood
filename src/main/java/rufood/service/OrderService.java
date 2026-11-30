@@ -31,16 +31,19 @@ public class OrderService {
         orderRepository.save(order);
     }
 
-    public void placeOrder(Restaurant restaurant, Order order)
-            throws RestaurantUnavailableException, InvalidStatusTransitionException, ValidationException, AuthenticationException, InsufficientBalanceException {
-        requireRestaurantOwnsOrder(restaurant, order);
-        if (!restaurant.isOpen())
-            throw new RestaurantUnavailableException("O restaurante " + restaurant.getName() + " está fechado.");
-        if (order.getStatus() != OrderStatus.DRAFT)
-            throw new InvalidStatusTransitionException("O pedido já foi enviado ao restaurante.");
+    public void placeOrder(Order order) throws ValidationException, InsufficientBalanceException {
+        if (order == null)
+            throw new ValidationException("Pedido inválido.");
 
+        Restaurant restaurant = order.getRestaurant();
         order.getCustomer().debit(order.calculateTotal());
-        order.sendToRestaurant();
+
+        try {
+            order.sendToRestaurant();
+        } catch (InvalidStatusTransitionException | RestaurantUnavailableException e) {
+            order.getCustomer().refund(order.calculateTotal());
+            throw new RuntimeException(e);
+        }
 
         orderRepository.save(order);
     }
