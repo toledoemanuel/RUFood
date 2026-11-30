@@ -20,7 +20,7 @@ public class Order implements Identifiable {
     private String id;
     private String deliveryCode;
     private LocalDateTime createdAt;
-    private OrderStatus status = null;
+    private OrderStatus status = OrderStatus.DRAFT;
 
     private Customer customer;
     private Address deliveryAddress;
@@ -138,7 +138,7 @@ public class Order implements Identifiable {
 
     // --- GERENCIAR ---
     public void addItem(MenuItem item, int quantity) throws ValidationException {
-        if (status != null)
+        if (status != OrderStatus.DRAFT)
             throw new RuntimeException("Não é possível alterar os itens de um pedido já enviado.");
         if (item == null)
             throw new ValidationException("Item inválido.");
@@ -157,7 +157,7 @@ public class Order implements Identifiable {
     }
 
     public void removeItem(MenuItem item) {
-        if (status != null)
+        if (status != OrderStatus.DRAFT)
             throw new RuntimeException("Não é possível alterar os itens de um pedido já enviado.");
 
         for (OrderItem orderItem : items) {
@@ -178,7 +178,7 @@ public class Order implements Identifiable {
     }
 
     public void applyCoupon(Coupon coupon) throws InvalidCouponException {
-        if (status != null)
+        if (status != OrderStatus.DRAFT)
             throw new RuntimeException("Não é possível alterar os itens de um pedido já enviado.");
         if (coupon == null)
             throw new InvalidCouponException("Cupom inválido.");
