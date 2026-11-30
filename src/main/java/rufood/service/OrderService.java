@@ -1,0 +1,38 @@
+// Autor: Enzo Neves Barata
+// Matrícula: 202535023
+
+package rufood.service;
+
+import rufood.exception.AuthenticationException;
+import rufood.exception.InvalidStatusTransitionException;
+import rufood.exception.ValidationException;
+import rufood.model.orders.Order;
+import rufood.model.users.Restaurant;
+import rufood.persistence.OrderRepository;
+
+public class OrderService {
+    private final OrderRepository orderRepository;
+
+    public OrderService(OrderRepository orderRepository) {
+        this.orderRepository = orderRepository;
+    }
+
+    public void acceptOrder(Restaurant restaurant, Order order)
+            throws ValidationException, AuthenticationException, InvalidStatusTransitionException {
+        requireRestaurantOwnsOrder(restaurant, order);
+        order.accept();
+        orderRepository.save(order);
+    }
+
+    // conferir se o restaurante só mexe nos pedidos feitos para ele
+    private void requireRestaurantOwnsOrder(Restaurant restaurant, Order order)
+            throws ValidationException, AuthenticationException {
+        if (restaurant == null)
+            throw new ValidationException("Restaurante inválido.");
+        if (order == null)
+            throw new ValidationException("Pedido inválido.");
+
+        if (!order.getRestaurant().getId().equals(restaurant.getId()))
+            throw new AuthenticationException("Este pedido não pertence a este restaurante.");
+    }
+}

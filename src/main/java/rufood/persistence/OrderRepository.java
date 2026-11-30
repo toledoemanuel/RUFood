@@ -1,4 +1,6 @@
 package rufood.persistence;
 
-public class OrderRepository {
+import rufood.model.orders.Order;
+
+public class OrderRepository extends FileRepository<Order> {
 }
