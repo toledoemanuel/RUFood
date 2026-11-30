@@ -22,7 +22,7 @@ public class Customer extends User {
 
     public Customer(String name, String email, String password, String phone, String cpf, Address address) throws ValidationException {
         super(name, email, password, phone);
-        setCpf(cpf);    
+        setCpf(cpf);
         this.addresses.add(address);
     }
 
@@ -30,8 +30,7 @@ public class Customer extends User {
         return cpf;
     }
 
-    public void setCpf(String cpf) throws ValidationException 
-    {
+    public void setCpf(String cpf) throws ValidationException {
         if (!Validator.isValidCpf(cpf))
             throw new ValidationException("CPF inválido.");
         this.cpf = cpf;
@@ -45,8 +44,7 @@ public class Customer extends User {
         return new ArrayList<>(addresses);
     }
 
-    public void addAddress(Address address) throws ValidationException
-    {
+    public void addAddress(Address address) throws ValidationException {
         addresses.add(address);
     }
 
@@ -57,14 +55,12 @@ public class Customer extends User {
         addresses.remove(address);
     }
 
-    public void addCredit(BigDecimal amount) throws ValidationException
-    {
+    public void addCredit(BigDecimal amount) throws ValidationException {
         Validator.validatePositive(amount, "valor da recarga");
         balance = balance.add(amount);
     }
 
-    public void debit(BigDecimal amount) throws InsufficientBalanceException, ValidationException
-    {
+    public void debit(BigDecimal amount) throws InsufficientBalanceException, ValidationException {
         Validator.validatePositive(amount, "valor do débito");
 
         if (amount.compareTo(balance) > 0)
@@ -73,8 +69,7 @@ public class Customer extends User {
         balance = balance.subtract(amount);
     }
 
-    public void refund(BigDecimal amount) throws ValidationException
-    {
+    public void refund(BigDecimal amount) throws ValidationException {
         Validator.validatePositive(amount, "valor do estorno");
         balance = balance.add(amount);
     }
