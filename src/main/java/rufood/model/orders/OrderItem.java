@@ -7,9 +7,10 @@ import rufood.exception.ValidationException;
 import rufood.model.menus.MenuItem;
 import rufood.util.Validator;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 
-public class OrderItem {
+public class OrderItem implements Serializable {
     private final MenuItem menuItem;
 
     private int quantity;

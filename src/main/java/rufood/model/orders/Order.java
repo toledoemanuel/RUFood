@@ -5,10 +5,12 @@ package rufood.model.orders;
 
 import rufood.exception.InvalidCouponException;
 import rufood.exception.InvalidDeliveryCodeException;
+import rufood.exception.InvalidStatusTransitionException;
 import rufood.exception.ValidationException;
 import rufood.model.menus.MenuItem;
 import rufood.model.users.*;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -16,7 +18,7 @@ import java.util.ArrayList;
 import java.util.Random;
 import java.util.UUID;
 
-public class Order implements Identifiable {
+public class Order implements Identifiable, Serializable {
     private String id;
     private String deliveryCode;
     private LocalDateTime createdAt;
