@@ -3,16 +3,18 @@
 
 package rufood.model.users;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+import rufood.exception.InsufficientBalanceException;
 import rufood.exception.ValidationException;
 import rufood.model.orders.Order;
 import rufood.util.Validator;
 
 public class Customer extends User {
     private String cpf;
-    private double balance;
+    private BigDecimal balance = BigDecimal.ZERO;
     private List<Address> addresses = new ArrayList<>();
 
     public Customer() {
@@ -35,7 +37,7 @@ public class Customer extends User {
         this.cpf = cpf;
     }
 
-    public double getBalance() {
+    public BigDecimal getBalance() {
         return balance;
     }
 
@@ -53,6 +55,28 @@ public class Customer extends User {
         if (addresses.size() <= 1)
             throw new IllegalStateException("O cliente deve ter pelo menos um endereço.");
         addresses.remove(address);
+    }
+
+    public void addCredit(BigDecimal amount) throws ValidationException
+    {
+        Validator.validatePositive(amount, "valor da recarga");
+        balance = balance.add(amount);
+    }
+
+    public void debit(BigDecimal amount) throws InsufficientBalanceException, ValidationException
+    {
+        Validator.validatePositive(amount, "valor do débito");
+
+        if (amount.compareTo(balance) > 0)
+            throw new InsufficientBalanceException("Saldo insuficiente.");
+
+        balance = balance.subtract(amount);
+    }
+
+    public void refund(BigDecimal amount) throws ValidationException
+    {
+        Validator.validatePositive(amount, "valor do estorno");
+        balance = balance.add(amount);
     }
 
     @Override
