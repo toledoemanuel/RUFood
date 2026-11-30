@@ -33,28 +33,45 @@ public abstract class User implements Identifiable
         // Gera um id aleatório para cada objeto
         this.id = UUID.randomUUID().toString();
 
-        this.name = name;
-        this.email = (email == null) ? null : email.trim();
-        this.password = PasswordHasher.hash(password);
-        this.phone = phone;
+        setName(name);
+        setEmail(email);
+        changePassword(password);
+        setPhone(phone);
     }
 
-    private void validatePassword(String password) throws ValidationException {
+    private void validatePassword(String password) throws ValidationException 
+    {
+        Validator.validateRequired(password, "Senha");
         if (password == null || password.length() < MIN_PASSWORD_LENGTH)
             throw new ValidationException("A senha deve ter no mínimo " + MIN_PASSWORD_LENGTH + " caracteres.");
     }
 
     public String getName() { return name; }
     
-    public void setName(String name) { this.name = name; }
+    public void setName(String name) throws ValidationException
+    {
+        Validator.validateName(name);
+        this.name = name; 
+    }
     
     public String getEmail() { return email; }
     
-    public void setEmail(String email) { this.email = (email == null) ? null : email.trim(); }    
+    public void setEmail(String email) throws ValidationException
+    {
+        Validator.validateRequired(email, "E-mail");
+        // usando a biblioteca Apache Commons: https://stackoverflow.com/questions/624581/what-is-the-best-java-email-address-validation-method
+        if (!EmailValidator.getInstance().isValid(email))
+            throw new ValidationException("O e-mail deve ter um formato válido.");
+        this.email = email.trim(); 
+    }    
 
     public String getPhone() { return phone; }
     
-    public void setPhone(String phone) { this.phone = phone; }
+    public void setPhone(String phone) throws ValidationException
+    {
+        Validator.validateRequired(phone, "Telefone");
+        this.phone = phone; 
+    }
 
     public void changePassword(String newPassword) throws ValidationException {
         validatePassword(newPassword);
@@ -70,17 +87,6 @@ public abstract class User implements Identifiable
         return this.email.equalsIgnoreCase(email) && this.password.equals(PasswordHasher.hash(password));
     }
 
-    public void validate() throws ValidationException {
-        Validator.validateName(name);
-
-        Validator.validateRequired(email, "E-mail");
-        // usando a biblioteca Apache Commons: https://stackoverflow.com/questions/624581/what-is-the-best-java-email-address-validation-method
-        if (!EmailValidator.getInstance().isValid(email))
-            throw new ValidationException("O e-mail deve ter um formato válido.");
-
-        Validator.validateRequired(phone, "Telefone");
-        Validator.validateRequired(password, "Senha");
-    }
 
     public abstract UserType getType();
 
