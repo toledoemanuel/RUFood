@@ -10,42 +10,49 @@ import rufood.exception.ValidationException;
 import rufood.model.orders.Order;
 import rufood.util.Validator;
 
-public class Customer extends User
-{
+public class Customer extends User {
     private String cpf;
     private double balance;
     private List<Address> addresses = new ArrayList<>();
-    
-    public Customer() { }
 
-    public Customer(String name, String email, String password, String phone, String cpf, Address address)
-    {
-        super(name,email,password,phone);
+    public Customer() {
+    }
+
+    public Customer(String name, String email, String password, String phone, String cpf, Address address) throws ValidationException {
+        super(name, email, password, phone);
         this.cpf = cpf;
         this.addresses.add(address);
     }
 
-    public String getCpf() { return cpf; }
+    public String getCpf() {
+        return cpf;
+    }
 
-    public void setCpf(String cpf) { this.cpf = cpf; }
+    public void setCpf(String cpf) {
+        this.cpf = cpf;
+    }
 
-    public double getBalance() { return balance; }
+    public double getBalance() {
+        return balance;
+    }
 
-    public List<Address> getAddresses() { return new ArrayList<>(addresses); }
+    public List<Address> getAddresses() {
+        return new ArrayList<>(addresses);
+    }
 
-    public void addAddress(Address address) { addresses.add(address); }
+    public void addAddress(Address address) {
+        addresses.add(address);
+    }
 
-    public void removeAddress(Address address)
-    {
+    public void removeAddress(Address address) {
         // Exceção não verificada
         if (addresses.size() <= 1)
             throw new IllegalStateException("O cliente deve ter pelo menos um endereço.");
         addresses.remove(address);
     }
 
-    @Override 
-    public void validate()
-    {
+    @Override
+    public void validate() throws ValidationException {
         super.validate();
 
         if (!Validator.isValidCpf(cpf))
@@ -54,8 +61,7 @@ public class Customer extends User
         if (addresses.isEmpty())
             throw new ValidationException("O cliente deve ter pelo menos um endereço.");
 
-        for (Address address : addresses)
-        {
+        for (Address address : addresses) {
             if (address == null)
                 throw new ValidationException("Endereço inválido.");
             address.validate();
@@ -63,18 +69,18 @@ public class Customer extends User
     }
 
     @Override
-    public UserType getType() { return UserType.CUSTOMER; } 
+    public UserType getType() {
+        return UserType.CUSTOMER;
+    }
 
     @Override
-    public List<Order> getOrders(List<Order> orders)
-    {
+    public List<Order> getOrders(List<Order> orders) {
         // filtrar pelos pedidos deste cliente quando Order tiver getCustomer()
         return new ArrayList<>();
     }
 
     @Override
-    public List<Order> getOrdersAwaitingAction(List<Order> orders)
-    {
+    public List<Order> getOrdersAwaitingAction(List<Order> orders) {
         // definir com o grupo o que aguarda ação do cliente
         return new ArrayList<>();
     }
