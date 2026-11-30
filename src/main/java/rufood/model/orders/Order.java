@@ -22,6 +22,7 @@ public class Order implements Identifiable {
     private Restaurant restaurant;
     private Courier courier;
     private Coupon coupon;
+    private Rating rating;
 
     private ArrayList<OrderItem> items;
 
@@ -48,8 +49,8 @@ public class Order implements Identifiable {
             subtotal = subtotal.add(item.getSubtotal());
         }
 
-        BigDecimal discount = coupon; // TODO
-        
+        BigDecimal discount = coupon.calculateDiscount(subtotal);
+
         return subtotal + delivery - discount;
     }
 
