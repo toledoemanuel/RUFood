@@ -5,8 +5,10 @@ package rufood.model.menus;
 
 import rufood.exception.ValidationException;
 import rufood.model.users.Identifiable;
+import rufood.util.Validator;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -14,18 +16,17 @@ public class MenuItem implements Identifiable, Serializable {
     private String id;
     private String name;
     private String description;
-    private double price;
+    private BigDecimal price;
     private boolean available;
     private boolean dailySpecial;
 
-    public MenuItem(String name, String description, double price, boolean available, boolean dailySpecial) {
+    public MenuItem(String name, String description, BigDecimal price, boolean available, boolean dailySpecial) throws ValidationException {
         this.id = UUID.randomUUID().toString(); // gera um id aleatório e o converte pra String
-        this.name = name;
-        this.description = description;
-        this.price = price;
-        this.available = available;
-        this.dailySpecial = dailySpecial;
-        validate(); // Impede que o item seja criado já inválido
+        setName(name);
+        setDescription(description);
+        setPrice(price);
+        setAvailable(available);
+        setDailySpecial(dailySpecial);
     }
 
     @Override
@@ -37,9 +38,14 @@ public class MenuItem implements Identifiable, Serializable {
         return name;
     }
 
-    public void setName(String name) {
+    public void setName(String name) throws ValidationException {
+        if(name == null || name.isBlank()){
+            throw new ValidationException("O nome do item é obrigatório.");
+        }
+        if(name.trim().length() <= 1){
+            throw new ValidationException("O nome do item deve conter mais de um caractere.");
+        }
         this.name = name;
-        validate(); // se o nome for alterado, ele verifica de novo para saber se ele é válido
 
     }
 
@@ -59,13 +65,13 @@ public class MenuItem implements Identifiable, Serializable {
         this.available = available;
     }
 
-    public double getPrice() {
+    public BigDecimal getPrice() {
         return price;
     }
 
-    public void setPrice(double price) {
+    public void setPrice(BigDecimal price) throws ValidationException {
+        Validator.validatePositive(price, "preço do item");
         this.price = price;
-        validate(); // caso o preço seja alterado, ele verifica de novo pra saber se ele é válido
     }
 
     public boolean isDailySpecial() {
@@ -76,17 +82,6 @@ public class MenuItem implements Identifiable, Serializable {
         this.dailySpecial = dailySpecial;
     }
 
-    public void validate(){
-        if(this.name == null || this.name.isBlank()){
-            throw new ValidationException("O nome do item é obrigatório.");
-        }
-        if(this.name.trim().length() <= 1){
-            throw new ValidationException("O nome do item deve conter mais de um caractere.");
-        }
-        if(this.price <= 0){
-            throw new ValidationException("O preço do item deve ser maior que zero.");
-        }
-    }
 
     //Compara itens pelo ID em vez da memória (ex: permite que items.remove(item) ache e exclua um prato carregado de arquivo).
     @Override
