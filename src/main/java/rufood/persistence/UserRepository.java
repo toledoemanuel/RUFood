@@ -1,3 +1,5 @@
+// Autor: João Vitor Xavier Lima Silva
+// Matrícula: 202535025
 package rufood.persistence;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,5 +38,17 @@ public class UserRepository extends FileRepository<User>
             }
         }
         return restaurants;
+    }
+    public List<Courier> findAvailableCouriers(){
+        List<Courier> availableCouriers = new ArrayList<>();
+        List<User> users = findAll();
+        for(User user : users)
+        {
+            if(user instanceof Courier){
+                Courier courier = (Courier) user;
+                if(courier.isAvailable()){availableCouriers.add(courier);}
+            }
+        }
+        return availableCouriers;
     }
 }
