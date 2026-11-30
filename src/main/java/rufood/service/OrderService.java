@@ -3,10 +3,9 @@
 
 package rufood.service;
 
-import rufood.exception.AuthenticationException;
-import rufood.exception.InvalidStatusTransitionException;
-import rufood.exception.ValidationException;
+import rufood.exception.*;
 import rufood.model.orders.Order;
+import rufood.model.orders.OrderStatus;
 import rufood.model.users.Restaurant;
 import rufood.persistence.OrderRepository;
 
@@ -21,6 +20,35 @@ public class OrderService {
             throws ValidationException, AuthenticationException, InvalidStatusTransitionException {
         requireRestaurantOwnsOrder(restaurant, order);
         order.accept();
+        orderRepository.save(order);
+    }
+
+    public void rejectOrder(Restaurant restaurant, Order order)
+            throws ValidationException, AuthenticationException, InvalidStatusTransitionException {
+        requireRestaurantOwnsOrder(restaurant, order);
+        order.reject();
+        order.getCustomer().refund(order.calculateTotal());
+        orderRepository.save(order);
+    }
+
+    public void placeOrder(Restaurant restaurant, Order order)
+            throws RestaurantUnavailableException, InvalidStatusTransitionException, ValidationException, AuthenticationException, InsufficientBalanceException {
+        requireRestaurantOwnsOrder(restaurant, order);
+        if (!restaurant.isOpen())
+            throw new RestaurantUnavailableException("O restaurante " + restaurant.getName() + " está fechado.");
+        if (order.getStatus() != OrderStatus.DRAFT)
+            throw new InvalidStatusTransitionException("O pedido já foi enviado ao restaurante.");
+
+        order.getCustomer().debit(order.calculateTotal());
+        order.sendToRestaurant();
+
+        orderRepository.save(order);
+    }
+
+    public void dispatchOrder(Restaurant restaurant, Order order)
+            throws ValidationException, AuthenticationException, InvalidStatusTransitionException {
+        requireRestaurantOwnsOrder(restaurant, order);
+        order.dispatch();
         orderRepository.save(order);
     }
 
