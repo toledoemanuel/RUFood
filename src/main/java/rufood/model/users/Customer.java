@@ -10,6 +10,7 @@ import java.util.List;
 import rufood.exception.InsufficientBalanceException;
 import rufood.exception.ValidationException;
 import rufood.model.orders.Order;
+import rufood.model.orders.OrderStatus;
 import rufood.util.Validator;
 
 public class Customer extends User {
@@ -91,7 +92,11 @@ public class Customer extends User {
 
     @Override
     public List<Order> getOrdersAwaitingAction(List<Order> orders) {
-        // definir com o grupo o que aguarda ação do cliente
-        return new ArrayList<>();
+        List<Order> result = new ArrayList<>();
+        for (Order order : getOrders(orders)) {
+            if (order.getStatus() == OrderStatus.DELIVERED && order.getRating() == null)
+                result.add(order);
+        }
+        return result;
     }
 }

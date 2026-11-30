@@ -10,18 +10,18 @@ import java.util.List;
 import rufood.util.Validator;
 import rufood.exception.ValidationException;
 import rufood.model.orders.Order;
+import rufood.model.orders.OrderStatus;
 
-public class Courier extends User
-{
+public class Courier extends User {
     private String cpf;
     private boolean available;
     private BigDecimal minDeliveryFee;
     private int maxVolume;
-    
-    public Courier() { }
 
-    public Courier(String name, String email, String password, String phone, String cpf, BigDecimal minDeliveryFee, int maxVolume) throws ValidationException 
-    {
+    public Courier() {
+    }
+
+    public Courier(String name, String email, String password, String phone, String cpf, BigDecimal minDeliveryFee, int maxVolume) throws ValidationException {
         super(name, email, password, phone);
         setCpf(cpf);
         setAvailable(true);
@@ -29,45 +29,52 @@ public class Courier extends User
         setMaxVolume(maxVolume);
     }
 
-    public String getCpf() { return cpf; }
+    public String getCpf() {
+        return cpf;
+    }
 
-    public void setCpf(String cpf) throws ValidationException 
-    {
+    public void setCpf(String cpf) throws ValidationException {
         if (!Validator.isValidCpf(cpf))
             throw new ValidationException("CPF inválido.");
 
         this.cpf = cpf;
     }
-    
-    public boolean isAvailable() { return available; }
 
-    public void setAvailable(boolean available) { this.available = available; }
-    
-    public BigDecimal getMinDeliveryFee() { return minDeliveryFee; }
-    
-    public void setMinDeliveryFee(BigDecimal minDeliveryFee) throws ValidationException 
-    {
+    public boolean isAvailable() {
+        return available;
+    }
+
+    public void setAvailable(boolean available) {
+        this.available = available;
+    }
+
+    public BigDecimal getMinDeliveryFee() {
+        return minDeliveryFee;
+    }
+
+    public void setMinDeliveryFee(BigDecimal minDeliveryFee) throws ValidationException {
         Validator.validatePositive(minDeliveryFee, "taxa mínima de entrega");
         this.minDeliveryFee = minDeliveryFee;
     }
-    
-    public int getMaxVolume() { return maxVolume; }
 
-    public void setMaxVolume(int maxVolume) throws ValidationException 
-    {
+    public int getMaxVolume() {
+        return maxVolume;
+    }
+
+    public void setMaxVolume(int maxVolume) throws ValidationException {
         Validator.validatePositive(maxVolume, "volume máximo de entrega");
         this.maxVolume = maxVolume;
     }
 
     @Override
-    public UserType getType() { return UserType.COURIER; }
+    public UserType getType() {
+        return UserType.COURIER;
+    }
 
     @Override
-    public List<Order> getOrders(List<Order> orders)
-    {
+    public List<Order> getOrders(List<Order> orders) {
         List<Order> result = new ArrayList<>();
-        for (Order order : orders)
-        {
+        for (Order order : orders) {
             // getCourier() é null até o pedido ter um motoboy atribuído
             if (order.getCourier() != null && order.getCourier().getId().equals(getId()))
                 result.add(order);
@@ -76,9 +83,13 @@ public class Courier extends User
     }
 
     @Override
-    public List<Order> getOrdersAwaitingAction(List<Order> orders)
-    {
-        // definir com o grupo o que aguarda ação do cliente
-        return new ArrayList<>();
+    public List<Order> getOrdersAwaitingAction(List<Order> orders) {
+        // pedidos assumidos por este motoboy que ainda não foram encerrados
+        List<Order> result = new ArrayList<>();
+        for (Order order : getOrders(orders)) {
+            if (order.getStatus() != OrderStatus.DELIVERED && order.getStatus() != OrderStatus.REJECTED)
+                result.add(order);
+        }
+        return result;
     }
 }

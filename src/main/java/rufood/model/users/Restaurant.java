@@ -9,6 +9,7 @@ import java.util.List;
 import rufood.util.Validator;
 import rufood.exception.ValidationException;
 import rufood.model.orders.Order;
+import rufood.model.orders.OrderStatus;
 
 public class Restaurant extends User {
     private String cnpj;
@@ -104,7 +105,14 @@ public class Restaurant extends User {
 
     @Override
     public List<Order> getOrdersAwaitingAction(List<Order> orders) {
-        // definir com o grupo o que aguarda ação do cliente
-        return new ArrayList<>();
+        // pedidos em AWAITING_ACCEPTANCE (deve aceitar ou recusar) e em PREPARING com motoboy já definido
+        List<Order> result = new ArrayList<>();
+        for (Order order : getOrders(orders)) {
+            boolean toAccept = order.getStatus() == OrderStatus.AWAITING_ACCEPTANCE;
+            boolean toDispatch = order.getStatus() == OrderStatus.PREPARING && order.getCourier() != null;
+            if (toAccept || toDispatch)
+                result.add(order);
+        }
+        return result;
     }
 }
