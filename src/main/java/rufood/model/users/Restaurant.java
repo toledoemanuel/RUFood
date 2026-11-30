@@ -75,7 +75,7 @@ public class Restaurant extends User
     {         
         if (address == null)
             throw new ValidationException("Endereço inválido.");
-        address.validate();
+        this.address = address;
     }
 
     @Override
