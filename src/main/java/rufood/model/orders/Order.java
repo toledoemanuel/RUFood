@@ -16,6 +16,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 
@@ -32,7 +34,11 @@ public class Order implements Identifiable, Serializable {
     private Coupon coupon;
     private Rating rating;
 
-    private List<OrderItem> items;
+    // <item do cardápio, quantidade e preço no momento>
+    // LinkedHashMap mantém a ordem
+    // usei map porque não faz sentido ter dois orderitem dentro de uma lista e aí manualmente eu estava olhando se já tinha na lista.
+    // A lista estava virando um map, basicamente.
+    private Map<MenuItem, OrderItem> items;
 
     public Order(Customer customer, Restaurant restaurant, Address deliveryAddress, OrderItem item) throws ValidationException {
         if (customer == null)
@@ -51,7 +57,7 @@ public class Order implements Identifiable, Serializable {
         this.customer = customer;
         this.restaurant = restaurant;
         this.deliveryAddress = deliveryAddress;
-        items = new ArrayList<>();
+        items = new LinkedHashMap<>();
         addItem(item.getMenuItem(), item.getQuantity());
     }
 
@@ -101,14 +107,14 @@ public class Order implements Identifiable, Serializable {
         return rating;
     }
 
-    // retorna uma cópia por motivos de encapsulamento
+    // retorna uma cópia por motivos de encapsulamento e também pra ser uma lista porque outras partes do projeot precisam que retorne list
     public List<OrderItem> getItems() {
-        return new ArrayList<>(items);
+        return new ArrayList<>(items.values());
     }
 
     public int getVolume() {
         int volume = 0;
-        for (OrderItem item : items) {
+        for (OrderItem item : items.values()) {
             volume += item.getQuantity();
         }
         return volume;
@@ -120,7 +126,7 @@ public class Order implements Identifiable, Serializable {
 
     public BigDecimal getSubtotal() {
         BigDecimal subtotal = BigDecimal.ZERO;
-        for (OrderItem item : items) {
+        for (OrderItem item : items.values()) {
             subtotal = subtotal.add(item.getSubtotal());
         }
         return subtotal;
@@ -149,31 +155,25 @@ public class Order implements Identifiable, Serializable {
             throw new ValidationException("O item " + item.getName() + " não está disponível.");
 
         // se o item já está no pedido, soma a quantidade em vez de criar outra linha
-        for (OrderItem orderItem : items) {
-            if (orderItem.getMenuItem().equals(item)) {
-                orderItem.setQuantity(orderItem.getQuantity() + quantity);
-                return;
-            }
+        OrderItem existing = items.get(item);
+        if (existing != null) {
+            existing.setQuantity(existing.getQuantity() + quantity);
+            return;
         }
 
-        items.add(new OrderItem(item, quantity));
+        items.put(item, new OrderItem(item, quantity));
     }
 
     public void removeItem(MenuItem item) {
         if (status != OrderStatus.DRAFT)
             throw new RuntimeException("Não é possível alterar os itens de um pedido já enviado.");
 
-        for (OrderItem orderItem : items) {
-            // encontrar o igual
-            if (orderItem.getMenuItem().equals(item)) {
-                if (items.size() <= 1)
-                    throw new RuntimeException("O pedido deve ter pelo menos um item.");
-                items.remove(orderItem);
-                return;
-            }
-        }
+        if (!items.containsKey(item))
+            throw new RuntimeException("O item não está no pedido.");
+        if (items.size() <= 1)
+            throw new RuntimeException("O pedido deve ter pelo menos um item.");
 
-        throw new RuntimeException("O item não está no pedido.");
+        items.remove(item);
     }
 
     public void assignCourier(Courier courier) {
@@ -209,10 +209,8 @@ public class Order implements Identifiable, Serializable {
         changeStatus(OrderStatus.PREPARING);
     }
 
-    // o reembolso ao cliente é feito pela camada de serviço
     public void reject() throws InvalidStatusTransitionException {
         changeStatus(OrderStatus.REJECTED);
-        // TODO: devolver valor ao cliente
     }
 
     public void finishDelivery(String code) throws InvalidDeliveryCodeException, InvalidStatusTransitionException {
