@@ -3,6 +3,7 @@
 
 package rufood.model.orders;
 
+import rufood.exception.InvalidCouponException;
 import rufood.exception.InvalidDeliveryCodeException;
 import rufood.exception.ValidationException;
 import rufood.model.menus.MenuItem;
@@ -19,7 +20,7 @@ public class Order implements Identifiable {
     private String id;
     private String deliveryCode;
     private LocalDateTime createdAt;
-    private OrderStatus status = OrderStatus.AWAITING_ACCEPTANCE;
+    private OrderStatus status = null;
 
     private Customer customer;
     private Address deliveryAddress;
@@ -137,8 +138,8 @@ public class Order implements Identifiable {
 
     // --- GERENCIAR ---
     public void addItem(MenuItem item, int quantity) throws ValidationException {
-        if (status != OrderStatus.AWAITING_ACCEPTANCE)
-            throw new IllegalStateException("Não é possível alterar os itens de um pedido já aceito.");
+        if (status != null)
+            throw new RuntimeException("Não é possível alterar os itens de um pedido já enviado.");
         if (item == null)
             throw new ValidationException("Item inválido.");
         if (!item.isAvailable())
@@ -156,8 +157,8 @@ public class Order implements Identifiable {
     }
 
     public void removeItem(MenuItem item) {
-        if (status != OrderStatus.AWAITING_ACCEPTANCE)
-            throw new RuntimeException("Não é possível alterar os itens de um pedido já aceito.");
+        if (status != null)
+            throw new RuntimeException("Não é possível alterar os itens de um pedido já enviado.");
 
         for (OrderItem orderItem : items) {
             // encontrar o igual
@@ -177,8 +178,8 @@ public class Order implements Identifiable {
     }
 
     public void applyCoupon(Coupon coupon) throws InvalidCouponException {
-        if (status != OrderStatus.AWAITING_ACCEPTANCE)
-            throw new IllegalStateException("Não é possível aplicar cupom em um pedido já enviado.");
+        if (status != null)
+            throw new RuntimeException("Não é possível alterar os itens de um pedido já enviado.");
         if (coupon == null)
             throw new InvalidCouponException("Cupom inválido.");
 
@@ -190,6 +191,10 @@ public class Order implements Identifiable {
         if (!status.canTransitionTo(newStatus))
             throw new RuntimeException("Não se pode regredir ou pular o status de um pedido.");
         status = newStatus;
+    }
+
+    public void sendToRestaurant() {
+        changeStatus(OrderStatus.AWAITING_ACCEPTANCE);
     }
 
     public void accept() {
