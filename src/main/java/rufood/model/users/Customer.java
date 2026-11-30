@@ -81,8 +81,12 @@ public class Customer extends User {
 
     @Override
     public List<Order> getOrders(List<Order> orders) {
-        // filtrar pelos pedidos deste cliente quando Order tiver getCustomer()
-        return new ArrayList<>();
+        List<Order> result = new ArrayList<>();
+        for (Order order : orders) {
+            if (order.getCustomer() != null && order.getCustomer().getId().equals(getId()))
+                result.add(order);
+        }
+        return result;
     }
 
     @Override

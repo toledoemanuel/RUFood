@@ -65,8 +65,14 @@ public class Courier extends User
     @Override
     public List<Order> getOrders(List<Order> orders)
     {
-        // filtrar pelos pedidos deste cliente quando Order tiver getCourier()
-        return new ArrayList<>();
+        List<Order> result = new ArrayList<>();
+        for (Order order : orders)
+        {
+            // getCourier() é null até o pedido ter um motoboy atribuído
+            if (order.getCourier() != null && order.getCourier().getId().equals(getId()))
+                result.add(order);
+        }
+        return result;
     }
 
     @Override
