@@ -1,15 +1,14 @@
 package rufood.persistence;
-
+import java.util.ArrayList;
 import java.util.List;
 
+import rufood.model.users.Courier;
+import rufood.model.users.Restaurant;
 import rufood.model.users.User;
-
-public class UserRepository
+public class UserRepository extends FileRepository<User>
 {
-
     public User findByEmail(String email)
     {
-        // Admitindo que o findAll() que ainda será implementado retorna todos os elementos da lista de Users
         List<User> users = findAll();
 
         for (User user : users)
@@ -25,5 +24,17 @@ public class UserRepository
         }
 
         return null;
+    }
+    public List<Restaurant> findRestaurants(){
+        List<Restaurant> restaurants = new ArrayList<>();
+        List<User> users = findAll();
+        for(User user : users)
+        {
+            if(user instanceof Restaurant)
+            {
+                restaurants.add((Restaurant) user);
+            }
+        }
+        return restaurants;
     }
 }
