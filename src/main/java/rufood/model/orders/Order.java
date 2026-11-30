@@ -176,8 +176,13 @@ public class Order implements Identifiable {
         // pessoa 5
     }
 
-    public void applyCoupon(Coupon coupon) {
+    public void applyCoupon(Coupon coupon) throws InvalidCouponException {
+        if (status != OrderStatus.AWAITING_ACCEPTANCE)
+            throw new IllegalStateException("Não é possível aplicar cupom em um pedido já enviado.");
+        if (coupon == null)
+            throw new InvalidCouponException("Cupom inválido.");
 
+        this.coupon = coupon;
     }
 
     // --- CONTROLE DE STATUS ---
