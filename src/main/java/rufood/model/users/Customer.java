@@ -3,16 +3,18 @@
 
 package rufood.model.users;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+import rufood.exception.InsufficientBalanceException;
 import rufood.exception.ValidationException;
 import rufood.model.orders.Order;
 import rufood.util.Validator;
 
 public class Customer extends User {
     private String cpf;
-    private double balance;
+    private BigDecimal balance = BigDecimal.ZERO;
     private List<Address> addresses = new ArrayList<>();
 
     public Customer() {
@@ -20,7 +22,7 @@ public class Customer extends User {
 
     public Customer(String name, String email, String password, String phone, String cpf, Address address) throws ValidationException {
         super(name, email, password, phone);
-        this.cpf = cpf;
+        setCpf(cpf);    
         this.addresses.add(address);
     }
 
@@ -28,11 +30,14 @@ public class Customer extends User {
         return cpf;
     }
 
-    public void setCpf(String cpf) {
+    public void setCpf(String cpf) throws ValidationException 
+    {
+        if (!Validator.isValidCpf(cpf))
+            throw new ValidationException("CPF inválido.");
         this.cpf = cpf;
     }
 
-    public double getBalance() {
+    public BigDecimal getBalance() {
         return balance;
     }
 
@@ -40,7 +45,8 @@ public class Customer extends User {
         return new ArrayList<>(addresses);
     }
 
-    public void addAddress(Address address) {
+    public void addAddress(Address address) throws ValidationException
+    {
         addresses.add(address);
     }
 
@@ -51,21 +57,26 @@ public class Customer extends User {
         addresses.remove(address);
     }
 
-    @Override
-    public void validate() throws ValidationException {
-        super.validate();
+    public void addCredit(BigDecimal amount) throws ValidationException
+    {
+        Validator.validatePositive(amount, "valor da recarga");
+        balance = balance.add(amount);
+    }
 
-        if (!Validator.isValidCpf(cpf))
-            throw new ValidationException("CPF inválido.");
+    public void debit(BigDecimal amount) throws InsufficientBalanceException, ValidationException
+    {
+        Validator.validatePositive(amount, "valor do débito");
 
-        if (addresses.isEmpty())
-            throw new ValidationException("O cliente deve ter pelo menos um endereço.");
+        if (amount.compareTo(balance) > 0)
+            throw new InsufficientBalanceException("Saldo insuficiente.");
 
-        for (Address address : addresses) {
-            if (address == null)
-                throw new ValidationException("Endereço inválido.");
-            address.validate();
-        }
+        balance = balance.subtract(amount);
+    }
+
+    public void refund(BigDecimal amount) throws ValidationException
+    {
+        Validator.validatePositive(amount, "valor do estorno");
+        balance = balance.add(amount);
     }
 
     @Override

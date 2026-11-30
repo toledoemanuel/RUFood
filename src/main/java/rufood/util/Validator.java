@@ -3,6 +3,8 @@
 
 package rufood.util;
 
+import java.math.BigDecimal;
+
 import rufood.exception.ValidationException;
 
 public final class Validator 
@@ -107,9 +109,17 @@ public final class Validator
             throw new ValidationException("O campo " + field + " deve ser maior que 0.");
     }
 
+    // validação para BigDecimal (sobrecarga)
+    public static void validatePositive(BigDecimal value, String field) throws ValidationException
+    {
+        if (!(value.signum() <= 0))
+            throw new ValidationException("O campo " + field + " deve ser maior que 0.");
+    }
+
     public static void validateRequired(String value, String field) throws ValidationException {
         // verifica caso uma eventual entrada do usuário em um determinado campo de texto esteja vazio.
         if (value == null || value.isBlank())
             throw new ValidationException("O campo " + field + " é obrigatório.");
     }
+
 }

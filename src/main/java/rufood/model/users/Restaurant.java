@@ -22,27 +22,41 @@ public class Restaurant extends User
     public Restaurant() { }
 
     public Restaurant(String name, String email, String password, String phone, String cnpj, String foodType, String openingHours, int maxActiveOrders, Address address)
-    {
+        throws ValidationException{
+
         super(name, email, password, phone);
-        this.cnpj = cnpj;
-        this.foodType = foodType;
-        this.openingHours = openingHours;
-        this.maxActiveOrders = maxActiveOrders;
-        this.address = address;
+        setCnpj(cnpj);
+        setFoodType(foodType);
+        setOpeningHours(openingHours);
+        setMaxActiveOrders(maxActiveOrders);
+        setAddress(address);
         open = false;
     }
 
     public String getCnpj() { return cnpj; }
 
-    public void setCnpj(String cnpj) { this.cnpj = cnpj; }
+    public void setCnpj(String cnpj) throws ValidationException
+    {
+        if (!Validator.isValidCnpj(cnpj))
+            throw new ValidationException("CNPJ inválido."); 
+        this.cnpj = cnpj;
+    }
 
     public String getFoodType() { return foodType; }
 
-    public void setFoodType(String foodType) { this.foodType = foodType; }
+    public void setFoodType(String foodType) throws ValidationException
+    {
+        Validator.validateRequired(foodType, "tipo de comida");
+        this.foodType = foodType;
+    }
 
     public String getOpeningHours() { return openingHours; }
 
-    public void setOpeningHours(String openingHours) { this.openingHours = openingHours; }
+    public void setOpeningHours(String openingHours) throws ValidationException
+    { 
+        Validator.validateRequired(openingHours, "horário de abertura");
+        this.openingHours = openingHours;
+    }
     
     public boolean isOpen() { return open; }
 
@@ -50,26 +64,18 @@ public class Restaurant extends User
 
     public int getMaxActiveOrders() { return maxActiveOrders; }
 
-    public void setMaxActiveOrders(int maxActiveOrders) { this.maxActiveOrders = maxActiveOrders; }
+    public void setMaxActiveOrders(int maxActiveOrders) throws ValidationException
+    { 
+        Validator.validatePositive(maxActiveOrders, "limite de pedidos");
+    }
 
     public Address getAddress() { return address; }
 
-    public void setAddress(Address address) { this.address = address; }
-
-    @Override 
-    public void validate() throws ValidationException {
-        super.validate();
-
-        if (!Validator.isValidCnpj(cnpj))
-            throw new ValidationException("CNPJ inválido.");
-
+    public void setAddress(Address address) throws ValidationException
+    {         
         if (address == null)
             throw new ValidationException("Endereço inválido.");
-        address.validate();
-
-        Validator.validateRequired(foodType, "tipo de comida");
-        Validator.validateRequired(openingHours, "horário de abertura");
-        Validator.validatePositive(maxActiveOrders, "limite de pedidos");
+        this.address = address;
     }
 
     @Override

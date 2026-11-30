@@ -1,4 +1,9 @@
 package rufood.exception;
 
-public class InsufficientBalanceException {
+public class InsufficientBalanceException extends RUFoodException
+{
+    public InsufficientBalanceException(String message)
+    {
+        super(message);
+    }
 }
