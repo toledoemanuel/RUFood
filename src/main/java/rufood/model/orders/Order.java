@@ -4,6 +4,7 @@
 package rufood.model.orders;
 
 import rufood.exception.InvalidDeliveryCodeException;
+import rufood.exception.ValidationException;
 import rufood.model.menus.MenuItem;
 import rufood.model.users.*;
 
@@ -11,6 +12,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Random;
+import java.util.UUID;
 
 public class Order implements Identifiable {
     private String id;
@@ -26,6 +29,36 @@ public class Order implements Identifiable {
     private Rating rating;
 
     private List<OrderItem> items;
+
+    public Order(Customer customer, Restaurant restaurant, Address deliveryAddress, OrderItem item) throws ValidationException {
+        if (customer == null)
+            throw new ValidationException("O pedido deve ter um cliente.");
+        if (restaurant == null)
+            throw new ValidationException("O pedido deve ter um restaurante.");
+        if (deliveryAddress == null)
+            throw new ValidationException("O pedido deve ter um endereço de entrega.");
+        if (item == null)
+            throw new ValidationException("O pedido deve ter pelo menos um item.");
+
+        id = UUID.randomUUID().toString();
+        deliveryCode = generateDeliveryCode();
+        createdAt = LocalDateTime.now();
+
+        this.customer = customer;
+        this.restaurant = restaurant;
+        this.deliveryAddress = deliveryAddress;
+        items = new ArrayList<>();
+        addItem(item.getMenuItem(), item.getQuantity());
+    }
+
+    public Order(Customer customer, Restaurant restaurant, Address deliveryAddress, MenuItem item, int itemQuantity) throws ValidationException {
+        this(customer, restaurant, deliveryAddress, new OrderItem(item, itemQuantity));
+    }
+
+    private static String generateDeliveryCode() {
+        Random r = new Random();
+        return String.format("%04d", r.nextInt(10000));
+    }
 
     // --- GETTERS ---
     public String getDeliveryCode() {
