@@ -189,6 +189,13 @@ public class Order implements Identifiable, Serializable {
         this.coupon = coupon;
     }
 
+    public void removeCoupon() {
+        if (status != OrderStatus.DRAFT)
+            throw new RuntimeException("Não é possível alterar o cupom um pedido já enviado.");
+
+        coupon = null;
+    }
+
     // --- CONTROLE DE STATUS ---
     private void changeStatus(OrderStatus newStatus) throws InvalidStatusTransitionException {
         if (!status.canTransitionTo(newStatus))
