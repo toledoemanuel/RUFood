@@ -3,10 +3,12 @@
 
 package rufood.model.users;
 
+import java.io.Serializable;
+
 import rufood.exception.ValidationException;
 import rufood.util.Validator;
 
-public class Address 
+public class Address implements Serializable
 {
     private String street;
     private String number;
