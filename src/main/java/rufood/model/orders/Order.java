@@ -188,7 +188,7 @@ public class Order implements Identifiable, Serializable {
         if (!coupon.isActive())
             throw new InvalidCouponException("Este cupom está inativo.");
         if(!coupon.isApplicable(getSubtotal())){
-            throw new InvalidCouponException("Subtotal mínimo de R$" + coupon.getMinOrderValue() + " não atingido para esse cupom.")
+            throw new InvalidCouponException("Subtotal mínimo de R$" + coupon.getMinOrderValue() + " não atingido para esse cupom.");
         }
         this.coupon = coupon;
     }
