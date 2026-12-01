@@ -30,7 +30,7 @@ public class Address
     public void setStreet(String street) throws ValidationException
     {
         Validator.validateRequired(street, "rua"); 
-        this.street = street; 
+        this.street = street.trim(); 
     }
 
     public String getNumber() { return number; }
@@ -38,7 +38,7 @@ public class Address
     public void setNumber(String number) throws ValidationException
     {
         Validator.validateRequired(number, "número");
-        this.number = number; 
+        this.number = number.trim(); 
     }
 
     public String getDistrict() { return district; }
@@ -46,19 +46,19 @@ public class Address
     public void setDistrict(String district) throws ValidationException 
     {
         Validator.validateRequired(district, "distrito");
-        this.district = district; 
+        this.district = district.trim(); 
     }
 
     public int getX() { return x; }
     
-    public void setX(int x) throws ValidationException
+    public void setX(int x)
     {
         this.x = x; 
     }
 
     public int getY() { return y; }
 
-    public void setY(int y) throws ValidationException
+    public void setY(int y)
     {
         this.y = y; 
     }
