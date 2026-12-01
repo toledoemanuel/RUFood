@@ -185,7 +185,11 @@ public class Order implements Identifiable, Serializable {
             throw new RuntimeException("Não é possível alterar o cupom um pedido já enviado.");
         if (coupon == null)
             throw new InvalidCouponException("Cupom inválido.");
-
+        if (!coupon.isActive())
+            throw new InvalidCouponException("Este cupom está inativo.");
+        if(!coupon.isApplicable(getSubtotal())){
+            throw new InvalidCouponException("Subtotal mínimo de R$" + coupon.getMinOrderValue() + " não atingido para esse cupom.")
+        }
         this.coupon = coupon;
     }
 
