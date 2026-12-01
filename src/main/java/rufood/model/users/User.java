@@ -9,13 +9,14 @@ import java.util.UUID;
 import org.apache.commons.validator.routines.EmailValidator;
 import rufood.util.Validator;
 
+import java.io.Serializable;
 import java.util.List;
 
 import rufood.exception.ValidationException;
 import rufood.model.orders.Order;
 import rufood.util.PasswordHasher;
 
-public abstract class User implements Identifiable
+public abstract class User implements Identifiable, Serializable
 {
     private static final int MIN_PASSWORD_LENGTH = 6;
 
@@ -51,7 +52,7 @@ public abstract class User implements Identifiable
     public void setName(String name) throws ValidationException
     {
         Validator.validateName(name);
-        this.name = name; 
+        this.name = name.trim(); 
     }
     
     public String getEmail() { return email; }
@@ -70,7 +71,7 @@ public abstract class User implements Identifiable
     public void setPhone(String phone) throws ValidationException
     {
         Validator.validateRequired(phone, "Telefone");
-        this.phone = phone; 
+        this.phone = phone.trim(); 
     }
 
     public void changePassword(String newPassword) throws ValidationException {
