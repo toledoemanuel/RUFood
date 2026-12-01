@@ -40,23 +40,21 @@ public class AuthService
     public void register(User user) throws AuthenticationException {
         // verifica se o email está de fato disponível (não está sendo utilizado)
         ensureEmailAvailable(user.getEmail(), null);
-        user.validate();
         
-        // TODO: userRepository.save(user) quando estiver pronto
+        userRepository.save(user); 
     }
 
     public void updateAccount(User user) throws AuthenticationException {
         requireOwnAccount(user);
 
         // falta implementar o findById
-        if (userRepository.findById(user.getId()).isEmpty())
+        if (userRepository.findById(user.getId()) == null)
             throw new AuthenticationException("Conta não encontrada.");
         
         // verifica se o email está de fato disponível (não está sendo utilizado)
         ensureEmailAvailable(user.getEmail(), user.getId());
-        user.validate();
 
-        // TODO: userRepository.save() quando estiver pronto
+        userRepository.save(user);
     }
 
     public void deleteAccount(User user) throws AuthenticationException {
