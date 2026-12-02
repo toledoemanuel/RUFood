@@ -31,6 +31,22 @@ public class OrderRepository extends FileRepository<Order> {
         }
         return ordersByRestaurant;
     }
+    public List<Order> findByCourier(Courier courier)
+    {
+        List<Order> ordersByCourier = new ArrayList<>();
+        List<Order> orders = findAll();
+        for(Order order : orders)
+        {
+            if(Objects.equals(order.getCourier(), null)){continue;}
+            else if(Objects.equals(order.getCourier().getId(), courier.getId())){ordersByCourier.add(order);}
+        }
+        for (Order order : orders) {
+            if (Objects.equals(order.getCourier().getId(), order.getId())) {
+                ordersByCourier.add(order);
+            }
+        }
+        return ordersByCourier;
+    }
 
 
 
