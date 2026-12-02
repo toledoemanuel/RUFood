@@ -37,13 +37,8 @@ public class OrderRepository extends FileRepository<Order> {
         List<Order> orders = findAll();
         for(Order order : orders)
         {
-            if(Objects.equals(order.getCourier(), null)){continue;}
-            else if(Objects.equals(order.getCourier().getId(), courier.getId())){ordersByCourier.add(order);}
-        }
-        for (Order order : orders) {
-            if (Objects.equals(order.getCourier().getId(), order.getId())) {
-                ordersByCourier.add(order);
-            }
+            if(order.getCourier() == null){continue;}
+            if(Objects.equals(order.getCourier().getId(), courier.getId())){ordersByCourier.add(order);}
         }
         return ordersByCourier;
     }
