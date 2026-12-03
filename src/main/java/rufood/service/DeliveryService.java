@@ -6,6 +6,7 @@ package rufood.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import rufood.exception.InvalidDeliveryCodeException;
 import rufood.exception.InvalidStatusTransitionException;
 import rufood.exception.ValidationException;
 import rufood.model.orders.Order;
@@ -46,6 +47,19 @@ public class DeliveryService {
             throw new ValidationException("O pedido não atende às condições de frete, volume ou disponibilidade do motoboy.");
         }
         order.assignCourier(courier);
+        orderRepository.save(order);
+    }
+
+    public void finishDelivery(Courier courier, Order order, String deliveryCode)
+            throws ValidationException, InvalidDeliveryCodeException, InvalidStatusTransitionException {
+        if (courier == null || order == null) {
+            throw new ValidationException("Motoboy e pedido são obrigatórios.");
+        }
+        // impede que outro motoboy encerre um pedido que não assumiu
+        if (order.getCourier() == null || !order.getCourier().getId().equals(courier.getId())) {
+            throw new ValidationException("Este pedido pertence a outro motoboy.");
+        }
+        order.finishDelivery(deliveryCode);
         orderRepository.save(order);
     }
 }
