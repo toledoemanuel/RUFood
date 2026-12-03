@@ -3,6 +3,7 @@
 
 package rufood.service;
 
+import rufood.model.orders.OrderStatus;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -98,7 +99,11 @@ public class DeliveryService {
         if (order.getCourier() == null) {
             throw new ValidationException("Este pedido não possui motoboy atribuído.");
         }
-        // debita antes de somar no pedido para não registrar gorjeta se não houver saldo
+        // valida o status antes de debitar para não descontar saldo caso o pedido não esteja entregue
+        if (order.getStatus() != OrderStatus.DELIVERED) {
+            throw new InvalidStatusTransitionException("Só é possível dar gorjeta após a entrega do pedido.");
+        }
+
         customer.debit(amount);
         order.addTip(amount);
 
