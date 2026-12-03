@@ -113,4 +113,13 @@ public class Courier extends User implements Rateable {
         }
         return soma / ratings.size();
     }
+
+    public boolean accepts(Order order) {
+        if (order == null || !available || minDeliveryFee == null || order.getDeliveryFee() == null) {
+            return false;
+        }
+        // compareTo retorna >= 0 quando o frete do pedido é maior ou igual ao mínimo exigido (BigDecimal não aceita ">=")
+        return order.getDeliveryFee().compareTo(minDeliveryFee) >= 0
+                && order.getVolume() <= maxVolume;
+    }
 }
