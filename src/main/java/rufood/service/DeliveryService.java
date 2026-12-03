@@ -3,14 +3,18 @@
 
 package rufood.service;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+import rufood.exception.InsufficientBalanceException;
 import rufood.exception.InvalidDeliveryCodeException;
 import rufood.exception.InvalidStatusTransitionException;
 import rufood.exception.ValidationException;
 import rufood.model.orders.Order;
 import rufood.model.users.Courier;
+import rufood.model.users.Customer;
+import rufood.model.users.Rating;
 import rufood.persistence.OrderRepository;
 import rufood.persistence.UserRepository;
 
@@ -61,5 +65,44 @@ public class DeliveryService {
         }
         order.finishDelivery(deliveryCode);
         orderRepository.save(order);
+    }
+
+    public void rateDelivery(Customer customer, Order order, int stars, String comment)
+            throws ValidationException, InvalidStatusTransitionException {
+        if (customer == null || order == null) {
+            throw new ValidationException("Cliente e pedido são obrigatórios.");
+        }
+        if (!order.getCustomer().getId().equals(customer.getId())) {
+            throw new ValidationException("Apenas o cliente que fez o pedido pode avaliá-lo.");
+        }
+        if (order.getCourier() == null) {
+            throw new ValidationException("Este pedido não possui motoboy para avaliar.");
+        }
+        Rating rating = new Rating(customer, stars, comment);
+        order.setRating(rating);
+        order.getCourier().addRating(rating);
+
+        // persiste nos dois repositórios porque pedido e lista de avaliações do motoboy mudaram
+        orderRepository.save(order);
+        userRepository.save(order.getCourier());
+    }
+
+    public void giveTip(Customer customer, Order order, BigDecimal amount)
+            throws ValidationException, InvalidStatusTransitionException, InsufficientBalanceException {
+        if (customer == null || order == null) {
+            throw new ValidationException("Cliente e pedido são obrigatórios.");
+        }
+        if (!order.getCustomer().getId().equals(customer.getId())) {
+            throw new ValidationException("Apenas o cliente que fez o pedido pode dar gorjeta.");
+        }
+        if (order.getCourier() == null) {
+            throw new ValidationException("Este pedido não possui motoboy atribuído.");
+        }
+        // debita antes de somar no pedido para não registrar gorjeta se não houver saldo
+        customer.debit(amount);
+        order.addTip(amount);
+
+        orderRepository.save(order);
+        userRepository.save(customer);
     }
 }
