@@ -4,6 +4,7 @@
 package rufood.model.users;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -118,8 +119,42 @@ public class Courier extends User implements Rateable {
         if (order == null || !available || minDeliveryFee == null || order.getDeliveryFee() == null) {
             return false;
         }
-        // compareTo retorna >= 0 quando o frete do pedido é maior ou igual ao mínimo exigido (BigDecimal não aceita ">=")
+        // BigDecimal não aceita ">=": compareTo >= 0 verifica se o frete é maior ou igual ao mínimo
         return order.getDeliveryFee().compareTo(minDeliveryFee) >= 0
                 && order.getVolume() <= maxVolume;
+    }
+
+    public List<Order> getStatement(List<Order> orders) {
+        List<Order> statement = new ArrayList<>();
+        if (orders == null) {
+            return statement;
+        }
+        for (Order order : getOrders(orders)) {
+            if (order.getStatus() == OrderStatus.DELIVERED) {
+                statement.add(order);
+            }
+        }
+        // o2 antes de o1 ordena da entrega mais recente para a mais antiga
+        statement.sort((o1, o2) -> {
+            if (o1.getDeliveredAt() == null || o2.getDeliveredAt() == null) {
+                return 0;
+            }
+            return o2.getDeliveredAt().compareTo(o1.getDeliveredAt());
+        });
+        return statement;
+    }
+
+    public BigDecimal calculateDailyEarnings(List<Order> orders, LocalDate date) {
+        BigDecimal total = BigDecimal.ZERO;
+        if (orders == null || date == null) {
+            return total;
+        }
+        for (Order order : getStatement(orders)) {
+            if (order.getDeliveredAt() != null && order.getDeliveredAt().toLocalDate().equals(date)) {
+                // BigDecimal é imutável: o resultado de .add() precisa ser reatribuído
+                total = total.add(order.getDeliveryFee()).add(order.getTip());
+            }
+        }
+        return total;
     }
 }
