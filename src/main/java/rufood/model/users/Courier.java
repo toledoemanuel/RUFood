@@ -1,5 +1,5 @@
-// Autor: Enzo Neves Barata e Emanuel Nunes Gonçalves Toledo
-// Matrícula: 202535023 e 202535022
+// Autor: Enzo Neves Barata, Emanuel Nunes Gonçalves Toledo e Gabriel Moljo Domingues
+// Matrícula: 202535023, 202535022 e 202576024
 
 package rufood.model.users;
 
@@ -12,11 +12,12 @@ import rufood.exception.ValidationException;
 import rufood.model.orders.Order;
 import rufood.model.orders.OrderStatus;
 
-public class Courier extends User {
+public class Courier extends User implements Rateable {
     private String cpf;
     private boolean available;
     private BigDecimal minDeliveryFee;
     private int maxVolume;
+    private List<Rating> ratings = new ArrayList<>();
 
     public Courier() {
     }
@@ -91,5 +92,25 @@ public class Courier extends User {
                 result.add(order);
         }
         return result;
+    }
+
+    @Override
+    public void addRating(Rating rating) {
+        if (rating == null) {
+            return;
+        }
+        ratings.add(rating);
+    }
+
+    @Override
+    public double getAverageRating() {
+        if (ratings.isEmpty()) {
+            return 0.0;
+        }
+        double soma = 0.0;
+        for (Rating n : ratings) {
+            soma += n.getStars();
+        }
+        return soma / ratings.size();
     }
 }
