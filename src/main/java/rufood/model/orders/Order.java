@@ -1,5 +1,5 @@
-// Autor: Enzo Neves Barata
-// Matrícula: 202535023
+// Autor: Enzo Neves Barata e Gabriel Moljo Domingues
+// Matrícula: 202535023 e 202576024
 
 package rufood.model.orders;
 
@@ -10,6 +10,7 @@ import rufood.exception.RestaurantUnavailableException;
 import rufood.exception.ValidationException;
 import rufood.model.menus.MenuItem;
 import rufood.model.users.*;
+import rufood.util.Validator;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -25,6 +26,7 @@ public class Order implements Identifiable, Serializable {
     private String id;
     private String deliveryCode;
     private LocalDateTime createdAt;
+    private LocalDateTime deliveredAt;
     private OrderStatus status = OrderStatus.DRAFT;
 
     private Customer customer;
@@ -33,6 +35,7 @@ public class Order implements Identifiable, Serializable {
     private Courier courier;
     private Coupon coupon;
     private Rating rating;
+    private BigDecimal tip = BigDecimal.ZERO;
 
     // <item do cardápio, quantidade e preço no momento>
     // LinkedHashMap mantém a ordem
@@ -79,6 +82,10 @@ public class Order implements Identifiable, Serializable {
         return createdAt;
     }
 
+    public LocalDateTime getDeliveredAt() {
+        return deliveredAt;
+    }
+
     public OrderStatus getStatus() {
         return status;
     }
@@ -105,6 +112,11 @@ public class Order implements Identifiable, Serializable {
 
     public Rating getRating() {
         return rating;
+    }
+
+    public BigDecimal getTip() {
+        // evita NullPointerException caso um pedido antigo seja desserializado sem o campo tip
+        return tip != null ? tip : BigDecimal.ZERO;
     }
 
     // retorna uma cópia por motivos de encapsulamento e também pra ser uma lista porque outras partes do projeot precisam que retorne list
@@ -176,8 +188,38 @@ public class Order implements Identifiable, Serializable {
         items.remove(item);
     }
 
-    public void assignCourier(Courier courier) {
-        // pessoa 5
+    public void assignCourier(Courier courier) throws ValidationException, InvalidStatusTransitionException {
+        if (courier == null)
+            throw new ValidationException("Motoboy inválido.");
+        // só pedidos já aceitos pelo restaurante (em preparo) podem receber motoboy
+        if (status != OrderStatus.PREPARING)
+            throw new InvalidStatusTransitionException("O pedido só pode receber um motoboy enquanto estiver em preparo.");
+        if (this.courier != null)
+            throw new ValidationException("Este pedido já possui um motoboy atribuído.");
+
+        this.courier = courier;
+    }
+
+    public void setRating(Rating rating) throws ValidationException, InvalidStatusTransitionException {
+        if (rating == null)
+            throw new ValidationException("Avaliação inválida.");
+        if (status != OrderStatus.DELIVERED)
+            throw new InvalidStatusTransitionException("Só é possível avaliar um pedido já entregue.");
+        if (this.rating != null)
+            throw new ValidationException("Este pedido já foi avaliado.");
+
+        this.rating = rating;
+    }
+
+    public void addTip(BigDecimal amount) throws ValidationException, InvalidStatusTransitionException {
+        // verifica null antes porque Validator.validatePositive não trata valor nulo
+        if (amount == null)
+            throw new ValidationException("Valor da gorjeta inválido.");
+        Validator.validatePositive(amount, "gorjeta");
+        if (status != OrderStatus.DELIVERED)
+            throw new InvalidStatusTransitionException("Só é possível dar gorjeta após a entrega do pedido.");
+
+        this.tip = getTip().add(amount);
     }
 
     public void applyCoupon(Coupon coupon) throws InvalidCouponException {
@@ -227,6 +269,8 @@ public class Order implements Identifiable, Serializable {
     public void finishDelivery(String code) throws InvalidDeliveryCodeException, InvalidStatusTransitionException {
         if (!deliveryCode.equals(code)) throw new InvalidDeliveryCodeException("Código de entrega não coincide.");
         changeStatus(OrderStatus.DELIVERED);
+        // registra o momento exato da entrega para o cálculo de ganhos diários do motoboy
+        this.deliveredAt = LocalDateTime.now();
     }
 
     public void dispatch() throws InvalidStatusTransitionException {
