@@ -3,9 +3,12 @@
 
 package rufood.service;
 
+import java.util.Objects;
+
 import rufood.persistence.UserRepository;
 import rufood.exception.AuthenticationException;
 import rufood.exception.PersistenceException;
+import rufood.exception.ValidationException;
 import rufood.model.users.User;
 
 
@@ -13,17 +16,17 @@ public class AuthService
 {
     private final UserRepository userRepository;
     private User currentUser;
+    private String currentAccountEmail;
 
     public AuthService(UserRepository userRepository)
     {
-        this.userRepository = userRepository;
+        this.userRepository = Objects.requireNonNull(userRepository, "O repositório de usuários é obrigatório.");
     }
 
     public User login (String email, String password) throws AuthenticationException 
     {
-        // preciso verificar, pois na linha abaixo eu uso o método email.trim(), caso o email seja null, dá problema
-        if (email == null)
-                throw new AuthenticationException("E-mail ou senha inválidos.");
+        if (email == null || email.isBlank() || password == null || password.isBlank())
+            throw new AuthenticationException("E-mail ou senha inválidos.");
         
         User found = userRepository.findByEmail(email.trim());
         
@@ -32,15 +35,24 @@ public class AuthService
             throw new AuthenticationException("E-mail ou senha inválidos.");
 
         currentUser = found;
+        currentAccountEmail = found.getEmail();
         return currentUser;
     }
 
-    public void logout() { currentUser = null; }
+    public void logout()
+    {
+        currentUser = null;
+        currentAccountEmail = null;
+    }
 
     public User getCurrentUser() { return currentUser; }
 
     public void register(User user) throws AuthenticationException, PersistenceException 
     {
+        requireAccountIdentity(user);
+        if (userRepository.findById(user.getId()) != null)
+            throw new AuthenticationException("Esta conta já está cadastrada.");
+
         // verifica se o email está de fato disponível (não está sendo utilizado)
         ensureEmailAvailable(user.getEmail(), null);
         
@@ -52,16 +64,18 @@ public class AuthService
     {
         requireOwnAccount(user);
 
-        if (userRepository.findById(user.getId()) == null)
+        User storedUser = userRepository.findById(user.getId());
+        if (storedUser == null)
             throw new AuthenticationException("Conta não encontrada.");
         
-        // verifica se o email está de fato disponível (não está sendo utilizado)
+
         ensureEmailAvailable(user.getEmail(), user.getId());
 
         userRepository.save(user);
         userRepository.persist();
 
         currentUser = user;
+        currentAccountEmail = user.getEmail();
     }
 
     public void deleteAccount(User user) throws AuthenticationException, PersistenceException 
@@ -74,7 +88,7 @@ public class AuthService
         userRepository.remove(user.getId());
         userRepository.persist();
 
-        currentUser = null;
+        logout();
     }
 
     private void requireOwnAccount(User user) throws AuthenticationException 
@@ -86,14 +100,22 @@ public class AuthService
 
     private boolean isCurrentUser(User user)
     {
-        return currentUser != null && currentUser.getId().equals(user.getId());
+        return currentUser != null && currentUser.getId() != null
+                && user != null && currentUser.getId().equals(user.getId());
+    }
+
+    private void requireAccountIdentity(User user) throws AuthenticationException
+    {
+        if (user == null || user.getId() == null || user.getId().isBlank())
+            throw new AuthenticationException("Conta inválida.");
     }
 
     private void ensureEmailAvailable(String email, String ownerId) throws AuthenticationException 
     {
         for (User other : userRepository.findAll())
         {
-            if (other.getId().equals(ownerId))
+            // Significa que eu cheguei no próprio usuário (em casos de alteração, por exemplo)
+            if (ownerId != null && ownerId.equals(other.getId()))
                 continue;
 
             if (other.getEmail() != null && other.getEmail().equalsIgnoreCase(email))
