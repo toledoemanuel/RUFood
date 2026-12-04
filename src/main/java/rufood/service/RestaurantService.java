@@ -148,4 +148,12 @@ public class RestaurantService {
         // caso realize a busca e não ache o item com ID correspondente
         throw new ValidationException("Item não encontrado no cardápio do restaurante.");
     }
+
+    public void createCoupon(Restaurant restaurant, Coupon coupon) throws ValidationException{
+        if(restaurant == null){
+            throw new ValidationException("Restaurante inválido.");
+        }
+        restaurant.addCoupon(coupon);
+        userRepository.save(restaurant);
+    }
 }
