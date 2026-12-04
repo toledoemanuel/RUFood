@@ -4,8 +4,15 @@
 package rufood.service;
 
 import rufood.exception.ValidationException;
+import rufood.model.menus.MenuItem;
+import rufood.model.menus.MenuSection;
+import rufood.model.orders.Coupon;
+import rufood.model.users.Restaurant;
 import rufood.persistence.OrderRepository;
 import rufood.persistence.UserRepository;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class RestaurantService {
     private UserRepository userRepository;
@@ -17,5 +24,128 @@ public class RestaurantService {
         }
         this.userRepository = userRepository;
         this.orderRepository = orderRepository;
+    }
+
+    public List<Restaurant> searchByName(String name){
+        // lê todos os usuários, filtra os que sao Restaurant e adiciona nessa lista
+        List<Restaurant> allRestaurants = userRepository.findRestaurants();
+
+        // se a busca for nula ou só espaços em branco, retorna todos os restaurantes
+        if (name == null || name.isBlank()) {
+            return allRestaurants;
+        }
+
+        String query = name.trim().toLowerCase();
+        List<Restaurant> result = new ArrayList<>();
+        for(Restaurant restaurant : allRestaurants){
+            // evita NullPointerException e verifica se o nome contém o trecho pesquisado (não precisa escrever o nome do restaurante inteiro)
+            if(restaurant.getName() != null && restaurant.getName().toLowerCase().contains(query)){
+                result.add(restaurant);
+            }
+        }
+        return result;
+    }
+
+    public List<Restaurant> searchByFoodType (String foodType){
+        // lê todos os usuários, filtra os que sao Restaurant e adiciona nessa lista
+        List<Restaurant> allRestaurants = userRepository.findRestaurants();
+
+        // se a busca for nula ou só espaços em branco, retorna todos os restaurantes
+        if (foodType == null || foodType.isBlank()) {
+            return allRestaurants;
+        }
+
+        String query = foodType.trim().toLowerCase();
+        List<Restaurant> result = new ArrayList<>();
+        for(Restaurant restaurant : allRestaurants){
+            // evita NullPointerException e verifica se o tipo de comida contém o trecho pesquisado (não precisa escrever o nome da comida toda)
+            if(restaurant.getFoodType() != null && restaurant.getFoodType().toLowerCase().contains(query)){
+                result.add(restaurant);
+            }
+        }
+        return result;
+    }
+
+    public boolean isAcceptingOrders(Restaurant restaurant){
+        if(restaurant == null || !restaurant.isOpen()){
+            return false;
+        }
+        int activeOrders = orderRepository.countActiveOrders(restaurant);
+        return activeOrders < restaurant.getMaxActiveOrders();
+    }
+
+    public void addMenuItem(Restaurant restaurant, MenuSection section, MenuItem item) throws ValidationException{
+        if(restaurant == null){
+            throw new ValidationException("Restaurante inválido.");
+        }
+        if(section == null){
+            throw new ValidationException("Seção do cardápio inválida.");
+        }
+        if(item == null){
+            throw new ValidationException("Item do cardápio inválido.");
+        }
+
+        // busca a posição da seção no cardápio usando o equals do MenuSection (compara pelo nome normalizado)
+        List<MenuSection> sections = restaurant.getMenu().getSections();
+        int sectionIndex = sections.indexOf(section);
+
+        if(sectionIndex == -1){
+            // se a seção ainda não existe no cardápio, adiciona o item nela e cadastra a nova seção no menu
+            section.addItem(item);
+            restaurant.getMenu().addSection(section);
+        } else{
+            // se a seção já existe, busca a seção com o mesmo nome pelo índice e adiciona o item, impedindo itens duplicados
+            sections.get(sectionIndex).addItem(item);
+        }
+        // persiste o restaurante atualizado no arquivo para salvar o novo estado do cardápio
+        userRepository.save(restaurant);
+    }
+
+    public void updateMenuItem(Restaurant restaurant, MenuItem item) throws ValidationException{
+        if(restaurant == null){
+            throw new ValidationException("Restaurante inválido.");
+        }
+        if(item == null){
+            throw new ValidationException("Item do cardápio inválido.");
+        }
+
+        //percorre todas as seções procurando o item pelo ID (equals do MenuItem)
+        for(MenuSection section : restaurant.getMenu().getSections()){
+            List<MenuItem> items = section.getItems();
+            int index = items.indexOf(item);
+            if(index != -1){
+                MenuItem existing = items.get(index);
+                existing.setName(item.getName());
+                existing.setDescription(item.getDescription());
+                existing.setPrice(item.getPrice());
+                existing.setAvailable(item.isAvailable());
+
+                userRepository.save(restaurant);
+                return;
+            }
+        }
+
+        // caso realize a busca e não ache o item com ID correspondente
+        throw new ValidationException("Item não encontrado no cardápio do restaurante.");
+    }
+
+    public void removeMenuItem(Restaurant restaurant, MenuItem item) throws ValidationException{
+        if(restaurant == null){
+            throw new ValidationException("Restaurante inválido.");
+        }
+        if(item == null){
+            throw new ValidationException("Item do cardápio inválido.");
+        }
+        //percorre todas as seções procurando o item pelo ID (equals do MenuItem)
+        for(MenuSection section : restaurant.getMenu().getSections()){
+            if(section.getItems().contains(item)){
+                section.removeItem(item);
+                userRepository.save(restaurant);
+                return;
+            }
+        }
+
+        // caso realize a busca e não ache o item com ID correspondente
+        throw new ValidationException("Item não encontrado no cardápio do restaurante.");
     }
 }
