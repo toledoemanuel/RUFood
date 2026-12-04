@@ -1,3 +1,6 @@
+// Autor: Lucas de Castro Rocha
+// Matrícula: 202576026
+
 package rufood.model.menus;
 
 import rufood.exception.ValidationException;
