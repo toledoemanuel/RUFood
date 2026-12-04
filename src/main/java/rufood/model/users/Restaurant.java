@@ -14,7 +14,7 @@ import rufood.exception.ValidationException;
 import rufood.model.orders.Order;
 import rufood.model.orders.OrderStatus;
 
-public class Restaurant extends User {
+public class Restaurant extends User implements Rateable {
     private String cnpj;
     private String foodType;
     private String openingHours;
@@ -23,6 +23,7 @@ public class Restaurant extends User {
     private Address address;
     private Menu menu;
     private List<Coupon> coupons;
+    private final List<Rating> ratings = new ArrayList<>();
 
 
     // construtor padrão: necessário para desserialização (persistência) e testes,
@@ -142,6 +143,26 @@ public class Restaurant extends User {
             }
         }
         return null;
+    }
+
+    @Override
+    public void addRating(Rating rating) {
+        if (rating == null)
+            return;
+
+        ratings.add(rating);
+    }
+
+    @Override
+    public double getAverageRating() {
+        if (ratings.isEmpty())
+            return 0.0;
+
+        double sum = 0.0;
+        for (Rating rating : ratings)
+            sum += rating.getStars();
+
+        return sum / ratings.size();
     }
 
     @Override
