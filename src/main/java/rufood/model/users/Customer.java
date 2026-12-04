@@ -24,7 +24,7 @@ public class Customer extends User {
     public Customer(String name, String email, String password, String phone, String cpf, Address address) throws ValidationException {
         super(name, email, password, phone);
         setCpf(cpf);
-        this.addresses.add(address);
+        addAddress(address);
     }
 
     public String getCpf() {
@@ -46,6 +46,8 @@ public class Customer extends User {
     }
 
     public void addAddress(Address address) throws ValidationException {
+        // valido se é nulo ou incompleto com a verificação própria de Address
+        Address.validateRequired(address);
         addresses.add(address);
     }
 

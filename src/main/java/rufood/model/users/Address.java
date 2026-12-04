@@ -27,6 +27,16 @@ public class Address implements Serializable
         setY(y);
     }
 
+    public static void validateRequired(Address address) throws ValidationException
+    {
+        if (address == null)
+            throw new ValidationException("O endereço é obrigatório.");
+
+        Validator.validateRequired(address.street, "rua");
+        Validator.validateRequired(address.number, "número");
+        Validator.validateRequired(address.district, "distrito");
+    }
+
     public String getStreet() { return street; }
 
     public void setStreet(String street) throws ValidationException

@@ -97,8 +97,8 @@ public class Restaurant extends User {
     }
 
     public void setAddress(Address address) throws ValidationException {
-        if (address == null)
-            throw new ValidationException("Endereço inválido.");
+        // valido se é nulo ou incompleto com a verificação própria de Address
+        Address.validateRequired(address);
         this.address = address;
     }
 
