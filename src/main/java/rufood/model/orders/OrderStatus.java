@@ -12,12 +12,19 @@ public enum OrderStatus {
     REJECTED;
 
     public boolean canTransitionTo(OrderStatus next) {
-        return switch (this) {
-            case DRAFT -> next == AWAITING_ACCEPTANCE;
-            case AWAITING_ACCEPTANCE -> next == PREPARING || next == REJECTED;
-            case PREPARING -> next == OUT_FOR_DELIVERY;
-            case OUT_FOR_DELIVERY -> next == DELIVERED;
-            case DELIVERED, REJECTED -> false;
-        };
+        switch (this) {
+            case DRAFT:
+                return next == AWAITING_ACCEPTANCE;
+            case AWAITING_ACCEPTANCE:
+                return next == PREPARING || next == REJECTED;
+            case PREPARING:
+                return next == OUT_FOR_DELIVERY;
+            case OUT_FOR_DELIVERY:
+                return next == DELIVERED;
+            case DELIVERED:
+            case REJECTED:
+            default:
+                return false;
+        }
     }
 }
