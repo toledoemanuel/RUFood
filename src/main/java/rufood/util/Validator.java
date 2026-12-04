@@ -1,5 +1,5 @@
-// Autor: João Vitor Xavier Lima Silva
-// Matrícula: 202535025
+// Autor: Emanuel Nunes Gonçalves Toledo e João Vitor Xavier Lima Silva
+// Matrícula: 202535022 e 202535025
 
 package rufood.util;
 
