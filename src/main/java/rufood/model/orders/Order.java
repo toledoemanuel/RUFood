@@ -34,7 +34,8 @@ public class Order implements Identifiable, Serializable {
     private Restaurant restaurant;
     private Courier courier;
     private Coupon coupon;
-    private Rating rating;
+    private Rating restaurantRating;
+    private Rating courierRating;
     private BigDecimal tip = BigDecimal.ZERO;
 
     // <item do cardápio, quantidade e preço no momento>
@@ -110,8 +111,12 @@ public class Order implements Identifiable, Serializable {
         return coupon;
     }
 
-    public Rating getRating() {
-        return rating;
+    public Rating getRestaurantRating() {
+        return restaurantRating;
+    }
+
+    public Rating getCourierRating() {
+        return courierRating;
     }
 
     public BigDecimal getTip() {
@@ -200,15 +205,31 @@ public class Order implements Identifiable, Serializable {
         this.courier = courier;
     }
 
-    public void setRating(Rating rating) throws ValidationException, InvalidStatusTransitionException {
+    public void setRestaurantRating(Rating rating) throws ValidationException, InvalidStatusTransitionException {
+        validateRating(rating);
+        if (this.restaurantRating != null)
+            throw new ValidationException("O restaurante já foi avaliado neste pedido.");
+
+        this.restaurantRating = rating;
+    }
+
+    public void setCourierRating(Rating rating) throws ValidationException, InvalidStatusTransitionException {
+        validateRating(rating);
+        if (courier == null)
+            throw new ValidationException("Este pedido não possui motoboy para avaliar.");
+        if (this.courierRating != null)
+            throw new ValidationException("O motoboy já foi avaliado neste pedido.");
+
+        this.courierRating = rating;
+    }
+
+    private void validateRating(Rating rating) throws ValidationException, InvalidStatusTransitionException {
         if (rating == null)
             throw new ValidationException("Avaliação inválida.");
         if (status != OrderStatus.DELIVERED)
             throw new InvalidStatusTransitionException("Só é possível avaliar um pedido já entregue.");
-        if (this.rating != null)
-            throw new ValidationException("Este pedido já foi avaliado.");
-
-        this.rating = rating;
+        if (!rating.getAuthor().getId().equals(customer.getId()))
+            throw new ValidationException("Apenas o cliente que fez o pedido pode avaliá-lo.");
     }
 
     public void addTip(BigDecimal amount) throws ValidationException, InvalidStatusTransitionException {
@@ -229,7 +250,7 @@ public class Order implements Identifiable, Serializable {
             throw new InvalidCouponException("Cupom inválido.");
         if (!coupon.isActive())
             throw new InvalidCouponException("Este cupom está inativo.");
-        if(!coupon.isApplicable(getSubtotal())){
+        if (!coupon.isApplicable(getSubtotal())) {
             throw new InvalidCouponException("Subtotal mínimo de R$" + coupon.getMinOrderValue() + " não atingido para esse cupom.");
         }
         this.coupon = coupon;

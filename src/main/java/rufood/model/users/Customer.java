@@ -96,7 +96,8 @@ public class Customer extends User {
     public List<Order> getOrdersAwaitingAction(List<Order> orders) {
         List<Order> result = new ArrayList<>();
         for (Order order : getOrders(orders)) {
-            if (order.getStatus() == OrderStatus.DELIVERED && order.getRating() == null)
+            if (order.getStatus() == OrderStatus.DELIVERED
+                    && (order.getRestaurantRating() == null || order.getCourierRating() == null))
                 result.add(order);
         }
         return result;

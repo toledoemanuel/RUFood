@@ -68,7 +68,7 @@ public class DeliveryService {
         orderRepository.save(order);
     }
 
-    public void rateDelivery(Customer customer, Order order, int stars, String comment)
+    public void rateCourier(Customer customer, Order order, int stars, String comment)
             throws ValidationException, InvalidStatusTransitionException {
         if (customer == null || order == null) {
             throw new ValidationException("Cliente e pedido são obrigatórios.");
@@ -80,7 +80,7 @@ public class DeliveryService {
             throw new ValidationException("Este pedido não possui motoboy para avaliar.");
         }
         Rating rating = new Rating(customer, stars, comment);
-        order.setRating(rating);
+        order.setCourierRating(rating);
         order.getCourier().addRating(rating);
 
         // persiste nos dois repositórios porque pedido e lista de avaliações do motoboy mudaram
