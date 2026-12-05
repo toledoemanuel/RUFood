@@ -31,7 +31,8 @@ public class OrderService {
         orderRepository.save(order);
     }
 
-    public void placeOrder(Order order) throws ValidationException, InsufficientBalanceException {
+    public void placeOrder(Order order) throws ValidationException, InsufficientBalanceException,
+            InvalidStatusTransitionException, RestaurantUnavailableException {
         if (order == null)
             throw new ValidationException("Pedido inválido.");
 
@@ -42,7 +43,7 @@ public class OrderService {
             order.sendToRestaurant();
         } catch (InvalidStatusTransitionException | RestaurantUnavailableException e) {
             order.getCustomer().refund(order.calculateTotal());
-            throw new RuntimeException(e);
+            throw e;
         }
 
         orderRepository.save(order);

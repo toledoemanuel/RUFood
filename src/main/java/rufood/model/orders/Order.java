@@ -62,7 +62,7 @@ public class Order implements Identifiable, Serializable {
         this.restaurant = restaurant;
         this.deliveryAddress = deliveryAddress;
         items = new LinkedHashMap<>();
-        addItem(item.getMenuItem(), item.getQuantity());
+        putItem(item.getMenuItem(), item.getQuantity());
     }
 
     public Order(Customer customer, Restaurant restaurant, Address deliveryAddress, MenuItem item, int itemQuantity) throws ValidationException {
@@ -163,9 +163,12 @@ public class Order implements Identifiable, Serializable {
     }
 
     // --- GERENCIAR ---
-    public void addItem(MenuItem item, int quantity) throws ValidationException {
-        if (status != OrderStatus.DRAFT)
-            throw new RuntimeException("Não é possível alterar os itens de um pedido já enviado.");
+    public void addItem(MenuItem item, int quantity) throws ValidationException, InvalidStatusTransitionException {
+        requireDraft("Não é possível alterar os itens de um pedido já enviado.");
+        putItem(item, quantity);
+    }
+
+    private void putItem(MenuItem item, int quantity) throws ValidationException {
         if (item == null)
             throw new ValidationException("Item inválido.");
         if (!item.isAvailable())
@@ -181,14 +184,13 @@ public class Order implements Identifiable, Serializable {
         items.put(item, new OrderItem(item, quantity));
     }
 
-    public void removeItem(MenuItem item) {
-        if (status != OrderStatus.DRAFT)
-            throw new RuntimeException("Não é possível alterar os itens de um pedido já enviado.");
+    public void removeItem(MenuItem item) throws ValidationException, InvalidStatusTransitionException {
+        requireDraft("Não é possível alterar os itens de um pedido já enviado.");
 
         if (!items.containsKey(item))
-            throw new RuntimeException("O item não está no pedido.");
+            throw new ValidationException("O item não está no pedido.");
         if (items.size() <= 1)
-            throw new RuntimeException("O pedido deve ter pelo menos um item.");
+            throw new ValidationException("O pedido deve ter pelo menos um item.");
 
         items.remove(item);
     }
@@ -243,9 +245,8 @@ public class Order implements Identifiable, Serializable {
         this.tip = getTip().add(amount);
     }
 
-    public void applyCoupon(Coupon coupon) throws InvalidCouponException {
-        if (status != OrderStatus.DRAFT)
-            throw new RuntimeException("Não é possível alterar o cupom um pedido já enviado.");
+    public void applyCoupon(Coupon coupon) throws InvalidCouponException, InvalidStatusTransitionException {
+        requireDraft("Não é possível alterar o cupom de um pedido já enviado.");
         if (coupon == null)
             throw new InvalidCouponException("Cupom inválido.");
         if (!coupon.isActive())
@@ -256,11 +257,15 @@ public class Order implements Identifiable, Serializable {
         this.coupon = coupon;
     }
 
-    public void removeCoupon() {
-        if (status != OrderStatus.DRAFT)
-            throw new RuntimeException("Não é possível alterar o cupom um pedido já enviado.");
+    public void removeCoupon() throws InvalidStatusTransitionException {
+        requireDraft("Não é possível alterar o cupom de um pedido já enviado.");
 
         coupon = null;
+    }
+
+    private void requireDraft(String message) throws InvalidStatusTransitionException {
+        if (status != OrderStatus.DRAFT)
+            throw new InvalidStatusTransitionException(message);
     }
 
     // --- CONTROLE DE STATUS ---
