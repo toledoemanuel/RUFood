@@ -1,4 +1,9 @@
+// Autor: Enzo Neves Barata
+// Matrícula: 202535023
+
 package rufood.gui;
 
-public class MainFrame {
+import javax.swing.*;
+
+public class MainFrame extends JFrame {
 }
