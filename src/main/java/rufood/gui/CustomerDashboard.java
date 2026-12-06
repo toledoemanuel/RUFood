@@ -81,6 +81,44 @@ public class CustomerDashboard extends DashboardPanel {
         infoLabel.setText("Saldo: R$ " + customer.getBalance());
     }
 
+    // ---------- editar conta ----------
+
+    // as opções comuns (do DashboardPanel) + as opções do cliente
+    @Override
+    protected List<String> editOptions() {
+        List<String> options = super.editOptions();
+        options.add("CPF");
+        options.add("Adicionar endereco");
+        options.add("Remover endereco");
+        return options;
+    }
+
+    @Override
+    protected void editField(String option) throws Exception {
+        if (option.equals("CPF")) {
+            while (true) {
+                String cpf = Dialogs.askText(this, "Novo CPF:", customer.getCpf());
+                try {
+                    customer.setCpf(cpf);
+                    return;
+                } catch (ValidationException ex) {
+                    Dialogs.message(this, ex.getMessage());
+                }
+            }
+        } else if (option.equals("Adicionar endereco")) {
+            customer.addAddress(Dialogs.askAddress(this));
+        } else if (option.equals("Remover endereco")) {
+            if (customer.getAddresses().size() <= 1) {
+                throw new ValidationException("Voce precisa ter pelo menos um endereco.");
+            }
+            Address address = chooseAddress("Qual endereco remover?");
+            customer.removeAddress(address);
+        } else {
+            // Nome, Email, Telefone e Senha são tratados pelo DashboardPanel
+            super.editField(option);
+        }
+    }
+
     // ---------- restaurantes ----------
 
     private void listAllRestaurants() {
@@ -172,7 +210,7 @@ public class CustomerDashboard extends DashboardPanel {
                 throw new ValidationException("Esse restaurante nao tem itens disponiveis.");
             }
 
-            Address address = chooseAddress();
+            Address address = chooseAddress("Endereco de entrega:");
 
             // o pedido é criado com o primeiro item, os outros são adicionados depois
             MenuItem item = chooseItem(items);
@@ -205,13 +243,13 @@ public class CustomerDashboard extends DashboardPanel {
         }
     }
 
-    private Address chooseAddress() throws CancelledException {
+    private Address chooseAddress(String question) throws CancelledException {
         List<Address> addresses = customer.getAddresses();
         String[] options = new String[addresses.size()];
         for (int i = 0; i < addresses.size(); i++) {
             options[i] = addresses.get(i).toString();
         }
-        int position = Dialogs.choose(this, "Endereco de entrega:", "Pedido", options);
+        int position = Dialogs.choose(this, question, "Enderecos", options);
         return addresses.get(position);
     }
 
