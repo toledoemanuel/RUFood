@@ -12,7 +12,6 @@ import javax.swing.JButton;
 import rufood.exception.InvalidCouponException;
 import rufood.exception.ValidationException;
 import rufood.model.menus.MenuItem;
-import rufood.model.menus.MenuSection;
 import rufood.model.orders.Coupon;
 import rufood.model.orders.Order;
 import rufood.model.orders.OrderStatus;
@@ -177,21 +176,7 @@ public class CustomerDashboard extends DashboardPanel {
     private void showMenu() {
         try {
             Restaurant r = chooseRestaurant();
-            String text = "Cardapio de " + r.getName() + "\n\n";
-            for (MenuSection section : r.getMenu().getSections()) {
-                text += "== " + section.getName() + " ==\n";
-                for (MenuItem item : section.getItems()) {
-                    text += item.getName() + " - R$ " + item.getPrice();
-                    if (item.isDailySpecial()) {
-                        text += " (prato do dia!)";
-                    }
-                    if (!item.isAvailable()) {
-                        text += " (indisponivel)";
-                    }
-                    text += "\n";
-                }
-            }
-            Dialogs.message(this, text);
+            Dialogs.message(this, menuText(r));
         } catch (Exception ex) {
             Dialogs.showError(this, ex);
         }
@@ -213,12 +198,13 @@ public class CustomerDashboard extends DashboardPanel {
             Address address = chooseAddress("Endereco de entrega:");
 
             // o pedido é criado com o primeiro item, os outros são adicionados depois
-            MenuItem item = chooseItem(items);
+            List<MenuItem> dailySpecials = r.getMenu().getDailySpecials();
+            MenuItem item = chooseItem(items, dailySpecials);
             int quantity = Dialogs.askPositiveInt(this, "Quantidade:", "1");
             Order order = new Order(customer, r, address, item, quantity);
 
             while (Dialogs.confirm(this, "Quer adicionar mais um item?", "Pedido")) {
-                item = chooseItem(items);
+                item = chooseItem(items, dailySpecials);
                 quantity = Dialogs.askPositiveInt(this, "Quantidade:", "1");
                 order.addItem(item, quantity);
             }
@@ -253,10 +239,13 @@ public class CustomerDashboard extends DashboardPanel {
         return addresses.get(position);
     }
 
-    private MenuItem chooseItem(List<MenuItem> items) throws CancelledException {
+    private MenuItem chooseItem(List<MenuItem> items, List<MenuItem> dailySpecials) throws CancelledException {
         String[] options = new String[items.size()];
         for (int i = 0; i < items.size(); i++) {
             options[i] = items.get(i).getName() + " - R$ " + items.get(i).getPrice();
+            if (dailySpecials.contains(items.get(i))) {
+                options[i] = "\u2605 " + options[i]; // estrela para os pratos do dia
+            }
         }
         int position = Dialogs.choose(this, "Escolha o item:", "Pedido", options);
         return items.get(position);

@@ -173,21 +173,7 @@ public class RestaurantDashboard extends DashboardPanel {
     // ---------- cardápio e cupons ----------
 
     private void showMenu() {
-        String text = "";
-        for (MenuSection section : restaurant.getMenu().getSections()) {
-            text += "== " + section.getName() + " ==\n";
-            for (MenuItem item : section.getItems()) {
-                text += item.getName() + " - R$ " + item.getPrice();
-                if (item.isDailySpecial()) {
-                    text += " (prato do dia)";
-                }
-                text += "\n";
-            }
-        }
-        if (text.isEmpty()) {
-            text = "O cardapio esta vazio.";
-        }
-        Dialogs.message(this, text);
+        Dialogs.message(this, menuText(restaurant));
     }
 
     private void addItem() {
