@@ -68,7 +68,7 @@ public class RegisterPanel extends JPanel implements ActionListener {
             String password = askNewPassword();
             String phone = askPhone();
             String cpf = askCpf();
-            Address address = askAddress();
+            Address address = Dialogs.askAddress(this);
 
             Customer customer = new Customer(name, email, password, phone, cpf, address);
             finishRegister(customer);
@@ -87,7 +87,7 @@ public class RegisterPanel extends JPanel implements ActionListener {
             String foodType = Dialogs.askRequiredText(this, "Tipo de comida (ex: pizza, japonesa):");
             String hours = Dialogs.askRequiredText(this, "Horario de funcionamento (ex: 18h as 23h):");
             int maxOrders = Dialogs.askPositiveInt(this, "Maximo de pedidos ao mesmo tempo:");
-            Address address = askAddress();
+            Address address = Dialogs.askAddress(this);
 
             Restaurant restaurant = new Restaurant(name, email, password, phone, cnpj, foodType, hours, maxOrders, address);
             finishRegister(restaurant);
@@ -197,14 +197,5 @@ public class RegisterPanel extends JPanel implements ActionListener {
                 Dialogs.message(this, ex.getMessage());
             }
         }
-    }
-
-    private Address askAddress() throws CancelledException, ValidationException {
-        String street = Dialogs.askRequiredText(this, "Rua:");
-        String number = Dialogs.askRequiredText(this, "Numero:");
-        String district = Dialogs.askRequiredText(this, "Bairro:");
-        int x = Dialogs.askInt(this, "Coordenada X do endereco:");
-        int y = Dialogs.askInt(this, "Coordenada Y do endereco:");
-        return new Address(street, number, district, x, y);
     }
 }
