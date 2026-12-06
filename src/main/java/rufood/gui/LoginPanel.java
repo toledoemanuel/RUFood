@@ -7,17 +7,17 @@ import java.awt.GridLayout;
 
 import javax.swing.JButton;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JPasswordField;
 import javax.swing.SwingConstants;
 
 import rufood.model.users.User;
 
 // primeira tela: só botões, os dados são pedidos em diálogos
 public class LoginPanel extends JPanel {
+    private MainFrame frame;
 
     public LoginPanel(MainFrame frame) {
+        this.frame = frame;
         setLayout(new GridLayout(4, 1, 10, 10));
 
         JButton loginButton = new JButton("Entrar");
@@ -29,24 +29,20 @@ public class LoginPanel extends JPanel {
         add(registerButton);
         add(closeButton);
 
-        loginButton.addActionListener(e -> {
-            String email = JOptionPane.showInputDialog(this, "Email:");
-            if (email == null) return;
-
-            // caixinha com campo de senha pra nao aparecer o que a pessoa digita
-            JPasswordField passwordField = new JPasswordField();
-            int ok = JOptionPane.showConfirmDialog(this, passwordField, "Senha", JOptionPane.OK_CANCEL_OPTION);
-            if (ok != JOptionPane.OK_OPTION) return;
-
-            try {
-                User user = frame.authService.login(email, new String(passwordField.getPassword()));
-                frame.openUserScreen(user);
-            } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, ex.getMessage());
-            }
-        });
-
+        // "e -> login()" significa: quando o botão é clicado, chama login()
+        loginButton.addActionListener(e -> login());
         registerButton.addActionListener(e -> frame.showRegister());
         closeButton.addActionListener(e -> System.exit(0));
+    }
+
+    private void login() {
+        try {
+            String email = Dialogs.askText(this, "Email:");
+            String password = Dialogs.askPassword(this);
+            User user = frame.authService.login(email, password);
+            frame.openUserScreen(user);
+        } catch (Exception ex) {
+            Dialogs.message(this, ex.getMessage());
+        }
     }
 }

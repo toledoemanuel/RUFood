@@ -8,11 +8,10 @@ import java.math.BigDecimal;
 
 import javax.swing.JButton;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JPasswordField;
 import javax.swing.SwingConstants;
 
+import rufood.exception.ValidationException;
 import rufood.model.users.Address;
 import rufood.model.users.Courier;
 import rufood.model.users.Customer;
@@ -38,66 +37,77 @@ public class RegisterPanel extends JPanel {
         add(courierButton);
         add(backButton);
 
-        customerButton.addActionListener(e -> register("customer"));
-        restaurantButton.addActionListener(e -> register("restaurant"));
-        courierButton.addActionListener(e -> register("courier"));
+        customerButton.addActionListener(e -> registerCustomer());
+        restaurantButton.addActionListener(e -> registerRestaurant());
+        courierButton.addActionListener(e -> registerCourier());
         backButton.addActionListener(e -> frame.showLogin());
     }
 
-    private void register(String type) {
+    private void registerCustomer() {
         try {
-            String name = JOptionPane.showInputDialog(this, "Nome:");
-            String email = JOptionPane.showInputDialog(this, "Email:");
-            String password = askPassword();
-            String phone = JOptionPane.showInputDialog(this, "Telefone:");
+            String name = Dialogs.askText(this, "Nome:");
+            String email = Dialogs.askText(this, "Email:");
+            String password = Dialogs.askPassword(this);
+            String phone = Dialogs.askText(this, "Telefone:");
+            String cpf = Dialogs.askText(this, "CPF:");
+            Address address = askAddress();
 
-            User newUser;
-            if (type.equals("customer")) {
-                String cpf = JOptionPane.showInputDialog(this, "CPF:");
-                Address address = askAddress();
-                newUser = new Customer(name, email, password, phone, cpf, address);
-            } else if (type.equals("restaurant")) {
-                String cnpj = JOptionPane.showInputDialog(this, "CNPJ:");
-                String foodType = JOptionPane.showInputDialog(this, "Tipo de comida (ex: pizza, japonesa):");
-                String hours = JOptionPane.showInputDialog(this, "Horario de funcionamento (ex: 18h as 23h):");
-                int maxOrders = Integer.parseInt(JOptionPane.showInputDialog(this, "Maximo de pedidos ao mesmo tempo:"));
-                Address address = askAddress();
-                newUser = new Restaurant(name, email, password, phone, cnpj, foodType, hours, maxOrders, address);
-            } else {
-                String cpf = JOptionPane.showInputDialog(this, "CPF:");
-                BigDecimal minFee = new BigDecimal(JOptionPane.showInputDialog(this, "Frete minimo que voce aceita (R$):"));
-                int maxVolume = Integer.parseInt(JOptionPane.showInputDialog(this, "Volume maximo que voce carrega:"));
-                newUser = new Courier(name, email, password, phone, cpf, minFee, maxVolume);
-            }
-
-            frame.authService.register(newUser);
-            JOptionPane.showMessageDialog(this, "Conta criada! Agora faca o login.");
-            frame.showLogin();
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Digite um numero valido.");
-        } catch (NullPointerException ex) {
-            // acontece quando a pessoa clica em cancelar numa das caixinhas
-            JOptionPane.showMessageDialog(this, "Cadastro cancelado.");
+            Customer customer = new Customer(name, email, password, phone, cpf, address);
+            finishRegister(customer);
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
+            Dialogs.message(this, ex.getMessage());
         }
     }
 
-    private String askPassword() {
-        JPasswordField passwordField = new JPasswordField();
-        int ok = JOptionPane.showConfirmDialog(this, passwordField, "Senha", JOptionPane.OK_CANCEL_OPTION);
-        if (ok != JOptionPane.OK_OPTION) {
-            throw new NullPointerException();
+    private void registerRestaurant() {
+        try {
+            String name = Dialogs.askText(this, "Nome:");
+            String email = Dialogs.askText(this, "Email:");
+            String password = Dialogs.askPassword(this);
+            String phone = Dialogs.askText(this, "Telefone:");
+            String cnpj = Dialogs.askText(this, "CNPJ:");
+            String foodType = Dialogs.askText(this, "Tipo de comida (ex: pizza, japonesa):");
+            String hours = Dialogs.askText(this, "Horario de funcionamento (ex: 18h as 23h):");
+            int maxOrders = Dialogs.askInt(this, "Maximo de pedidos ao mesmo tempo:");
+            Address address = askAddress();
+
+            Restaurant restaurant = new Restaurant(name, email, password, phone, cnpj, foodType, hours, maxOrders, address);
+            finishRegister(restaurant);
+        } catch (Exception ex) {
+            Dialogs.message(this, ex.getMessage());
         }
-        return new String(passwordField.getPassword());
     }
 
-    private Address askAddress() throws Exception {
-        String street = JOptionPane.showInputDialog(this, "Rua:");
-        String number = JOptionPane.showInputDialog(this, "Numero:");
-        String district = JOptionPane.showInputDialog(this, "Bairro:");
-        int x = Integer.parseInt(JOptionPane.showInputDialog(this, "Coordenada X do endereco:"));
-        int y = Integer.parseInt(JOptionPane.showInputDialog(this, "Coordenada Y do endereco:"));
+    private void registerCourier() {
+        try {
+            String name = Dialogs.askText(this, "Nome:");
+            String email = Dialogs.askText(this, "Email:");
+            String password = Dialogs.askPassword(this);
+            String phone = Dialogs.askText(this, "Telefone:");
+            String cpf = Dialogs.askText(this, "CPF:");
+            BigDecimal minFee = Dialogs.askMoney(this, "Frete minimo que voce aceita (R$):");
+            int maxVolume = Dialogs.askInt(this, "Volume maximo que voce carrega:");
+
+            Courier courier = new Courier(name, email, password, phone, cpf, minFee, maxVolume);
+            finishRegister(courier);
+        } catch (Exception ex) {
+            Dialogs.message(this, ex.getMessage());
+        }
+    }
+
+    // igual para os três tipos: salva o usuário e volta para a tela de login
+    private void finishRegister(User user) throws Exception {
+        frame.authService.register(user);
+        Dialogs.message(this, "Conta criada! Agora faca o login.");
+        frame.showLogin();
+    }
+
+    private Address askAddress() throws ValidationException {
+        String street = Dialogs.askText(this, "Rua:");
+        String number = Dialogs.askText(this, "Numero:");
+        String district = Dialogs.askText(this, "Bairro:");
+        int x = Dialogs.askInt(this, "Coordenada X do endereco:");
+        int y = Dialogs.askInt(this, "Coordenada Y do endereco:");
         return new Address(street, number, district, x, y);
     }
 }
