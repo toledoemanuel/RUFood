@@ -4,6 +4,10 @@
 package rufood.gui;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,6 +25,9 @@ import rufood.model.users.Courier;
 import rufood.model.users.Restaurant;
 
 public class RestaurantDashboard extends DashboardPanel {
+    private static final DateTimeFormatter COUPON_DATE_FORMAT =
+            DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
+
     private Restaurant restaurant;
     private JButton ordersButton;
     private JButton pendingButton;
@@ -386,7 +393,10 @@ public class RestaurantDashboard extends DashboardPanel {
         } else {
             discount = "R$ " + ((FixedAmountCoupon) coupon).getDiscountAmount() + " de desconto";
         }
-        return coupon.getCode() + " - " + discount + " - pedido minimo R$ " + coupon.getMinOrderValue();
+        LocalDate expirationDate = coupon.getExpirationDate();
+        String validity = expirationDate == null ? "não informada" : expirationDate.format(COUPON_DATE_FORMAT);
+        return coupon.getCode() + " - " + discount + " - pedido minimo R$ " + coupon.getMinOrderValue()
+                + " - validade: " + validity;
     }
 
     private void showCoupons() {
@@ -423,9 +433,25 @@ public class RestaurantDashboard extends DashboardPanel {
         }
     }
 
+    private LocalDate askCouponExpirationDate() throws CancelledException {
+        while (true) {
+            String input = Dialogs.askRequiredText(this, "Data de validade do cupom (DD/MM/AAAA):");
+            try {
+                LocalDate date = LocalDate.parse(input, COUPON_DATE_FORMAT);
+                if (!date.isBefore(LocalDate.now())) {
+                    return date;
+                }
+                Dialogs.message(this, "A data de validade deve ser hoje ou uma data futura.");
+            } catch (DateTimeParseException e) {
+                Dialogs.message(this, "Digite uma data válida no formato DD/MM/AAAA.");
+            }
+        }
+    }
+
     private void createCoupon() {
         try {
             String code = askNewCouponCode();
+            LocalDate expirationDate = askCouponExpirationDate();
             BigDecimal minValue = Dialogs.askMoney(this, "Valor minimo do pedido (R$):");
 
             // diálogo com dois botões: retorna 0 para o primeiro e 1 para o segundo
@@ -435,9 +461,9 @@ public class RestaurantDashboard extends DashboardPanel {
             Coupon coupon;
             if (type == 0) {
                 BigDecimal amount = Dialogs.askPositiveMoney(this, "Valor do desconto (R$):");
-                coupon = new FixedAmountCoupon(code, minValue, true, amount);
+                coupon = new FixedAmountCoupon(code, minValue, true, amount, expirationDate);
             } else {
-                coupon = new PercentageCoupon(code, minValue, true, askPercentage());
+                coupon = new PercentageCoupon(code, minValue, true, askPercentage(), expirationDate);
             }
 
             frame.restaurantService.createCoupon(restaurant, coupon);

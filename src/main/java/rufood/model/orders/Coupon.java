@@ -37,7 +37,7 @@ public abstract class Coupon implements Serializable {
     }
 
     public boolean isValid(LocalDate date) {
-        return date != null && !date.isAfter(expirationDate);
+        return date != null && expirationDate != null && !date.isAfter(expirationDate);
     }
 
     public String getCode(){

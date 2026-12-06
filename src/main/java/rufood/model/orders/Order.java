@@ -14,6 +14,7 @@ import rufood.util.Validator;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.ArrayList;
@@ -253,6 +254,8 @@ public class Order implements Identifiable, Serializable {
             throw new InvalidCouponException("Cupom inválido.");
         if (!coupon.isActive())
             throw new InvalidCouponException("Este cupom está inativo.");
+        if (!coupon.isValid(LocalDate.now()))
+            throw new InvalidCouponException("Este cupom está vencido ou não tem data de validade.");
         if (!coupon.isApplicable(getSubtotal())) {
             throw new InvalidCouponException("Subtotal mínimo de R$" + coupon.getMinOrderValue() + " não atingido para esse cupom.");
         }
