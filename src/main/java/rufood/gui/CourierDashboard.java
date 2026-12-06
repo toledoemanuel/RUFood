@@ -3,13 +3,14 @@
 
 package rufood.gui;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.JButton;
-import javax.swing.JOptionPane;
 
+import rufood.exception.ValidationException;
 import rufood.model.orders.Order;
 import rufood.model.orders.OrderStatus;
 import rufood.model.users.Courier;
@@ -22,18 +23,12 @@ public class CourierDashboard extends DashboardPanel {
         super(frame, courier);
         this.courier = courier;
 
-        addButton("Ver pedidos disponiveis", e -> showOrders(availableOrders(), false));
+        addButton("Ver pedidos disponiveis", e -> showAvailableOrders());
         addButton("Pegar entrega", e -> takeDelivery());
         addButton("Minhas entregas", e -> showOrders(frame.orderRepository.findByCourier(courier), false));
         addButton("Finalizar entrega", e -> finishDelivery());
-        addButton("Ganhos de hoje", e -> JOptionPane.showMessageDialog(this, "Voce ganhou hoje: R$ "
-                + courier.calculateDailyEarnings(frame.orderRepository.findAll(), LocalDate.now())));
-        availableButton = addButton("", e -> {
-            courier.setAvailable(!courier.isAvailable());
-            frame.userRepository.save(courier);
-            frame.save();
-            refresh();
-        });
+        addButton("Ganhos de hoje", e -> showTodayEarnings());
+        availableButton = addButton("", e -> changeAvailability());
 
         refresh();
     }
@@ -49,46 +44,56 @@ public class CourierDashboard extends DashboardPanel {
         }
     }
 
-    private List<Order> availableOrders() {
+    private void changeAvailability() {
+        courier.setAvailable(!courier.isAvailable());
+        frame.userRepository.save(courier);
+        frame.save();
+        refresh();
+    }
+
+    private void showTodayEarnings() {
+        BigDecimal earnings = courier.calculateDailyEarnings(frame.orderRepository.findAll(), LocalDate.now());
+        Dialogs.message(this, "Voce ganhou hoje: R$ " + earnings);
+    }
+
+    private void showAvailableOrders() {
         try {
-            return frame.deliveryService.getAvailableOrders(courier);
+            showOrders(frame.deliveryService.getAvailableOrders(courier), false);
         } catch (Exception ex) {
-            return new ArrayList<>();
+            Dialogs.message(this, ex.getMessage());
         }
     }
 
     private void takeDelivery() {
-        if (!courier.isAvailable()) {
-            JOptionPane.showMessageDialog(this, "Fique disponivel primeiro.");
-            return;
-        }
-        Order order = chooseOrder(availableOrders(), "Qual entrega voce quer pegar?");
-        if (order == null) return;
         try {
+            if (!courier.isAvailable()) {
+                throw new ValidationException("Fique disponivel primeiro.");
+            }
+            List<Order> available = frame.deliveryService.getAvailableOrders(courier);
+            Order order = chooseOrder(available, "Qual entrega voce quer pegar?");
             frame.deliveryService.acceptDelivery(courier, order);
             frame.save();
-            JOptionPane.showMessageDialog(this, "Entrega e sua! Espere o restaurante liberar o pedido.");
+            Dialogs.message(this, "Entrega e sua! Espere o restaurante liberar o pedido.");
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
+            Dialogs.message(this, ex.getMessage());
         }
     }
 
     private void finishDelivery() {
-        List<Order> outForDelivery = new ArrayList<>();
-        for (Order o : frame.orderRepository.findByCourier(courier)) {
-            if (o.getStatus() == OrderStatus.OUT_FOR_DELIVERY) outForDelivery.add(o);
-        }
-        Order order = chooseOrder(outForDelivery, "Qual entrega voce terminou?");
-        if (order == null) return;
-
-        String code = JOptionPane.showInputDialog(this, "Codigo de entrega que o cliente informou:");
-        if (code == null) return;
         try {
+            List<Order> outForDelivery = new ArrayList<>();
+            for (Order o : frame.orderRepository.findByCourier(courier)) {
+                if (o.getStatus() == OrderStatus.OUT_FOR_DELIVERY) {
+                    outForDelivery.add(o);
+                }
+            }
+            Order order = chooseOrder(outForDelivery, "Qual entrega voce terminou?");
+            String code = Dialogs.askText(this, "Codigo de entrega que o cliente informou:");
             frame.deliveryService.finishDelivery(courier, order, code.trim());
             frame.save();
-            JOptionPane.showMessageDialog(this, "Entrega finalizada!");
+            Dialogs.message(this, "Entrega finalizada!");
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
+            Dialogs.message(this, ex.getMessage());
         }
     }
 }

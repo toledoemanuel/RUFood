@@ -34,12 +34,7 @@ public class RestaurantDashboard extends DashboardPanel {
         addButton("Ver cardapio", e -> showMenu());
         addButton("Adicionar item no cardapio", e -> addItem());
         addButton("Criar cupom", e -> createCoupon());
-        openCloseButton = addButton("", e -> {
-            restaurant.setOpen(!restaurant.isOpen());
-            frame.userRepository.save(restaurant);
-            frame.save();
-            refresh();
-        });
+        openCloseButton = addButton("", e -> openOrClose());
 
         refresh();
     }
@@ -55,49 +50,59 @@ public class RestaurantDashboard extends DashboardPanel {
         }
     }
 
+    private void openOrClose() {
+        restaurant.setOpen(!restaurant.isOpen());
+        frame.userRepository.save(restaurant);
+        frame.save();
+        refresh();
+    }
+
+    // ---------- pedidos ----------
+
     private List<Order> ordersWithStatus(OrderStatus status) {
         List<Order> result = new ArrayList<>();
         for (Order o : frame.orderRepository.findByRestaurant(restaurant)) {
-            if (o.getStatus() == status) result.add(o);
+            if (o.getStatus() == status) {
+                result.add(o);
+            }
         }
         return result;
     }
 
     private void accept() {
-        Order order = chooseOrder(ordersWithStatus(OrderStatus.AWAITING_ACCEPTANCE), "Qual pedido aceitar?");
-        if (order == null) return;
         try {
+            Order order = chooseOrder(ordersWithStatus(OrderStatus.AWAITING_ACCEPTANCE), "Qual pedido aceitar?");
             frame.orderService.acceptOrder(restaurant, order);
             frame.save();
-            JOptionPane.showMessageDialog(this, "Pedido aceito!");
+            Dialogs.message(this, "Pedido aceito!");
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
+            Dialogs.message(this, ex.getMessage());
         }
     }
 
     private void reject() {
-        Order order = chooseOrder(ordersWithStatus(OrderStatus.AWAITING_ACCEPTANCE), "Qual pedido recusar?");
-        if (order == null) return;
         try {
+            Order order = chooseOrder(ordersWithStatus(OrderStatus.AWAITING_ACCEPTANCE), "Qual pedido recusar?");
             frame.orderService.rejectOrder(restaurant, order);
             frame.save();
-            JOptionPane.showMessageDialog(this, "Pedido recusado, o cliente recebeu o dinheiro de volta.");
+            Dialogs.message(this, "Pedido recusado, o cliente recebeu o dinheiro de volta.");
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
+            Dialogs.message(this, ex.getMessage());
         }
     }
 
     private void dispatch() {
-        Order order = chooseOrder(ordersWithStatus(OrderStatus.PREPARING), "Qual pedido saiu pra entrega?");
-        if (order == null) return;
         try {
+            Order order = chooseOrder(ordersWithStatus(OrderStatus.PREPARING), "Qual pedido saiu pra entrega?");
             frame.orderService.dispatchOrder(restaurant, order);
             frame.save();
-            JOptionPane.showMessageDialog(this, "Pedido saiu pra entrega!");
+            Dialogs.message(this, "Pedido saiu pra entrega!");
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
+            Dialogs.message(this, ex.getMessage());
         }
     }
+
+    // ---------- cardápio e cupons ----------
 
     private void showMenu() {
         String text = "";
@@ -105,51 +110,51 @@ public class RestaurantDashboard extends DashboardPanel {
             text += "== " + section.getName() + " ==\n";
             for (MenuItem item : section.getItems()) {
                 text += item.getName() + " - R$ " + item.getPrice();
-                if (item.isDailySpecial()) text += " (prato do dia)";
+                if (item.isDailySpecial()) {
+                    text += " (prato do dia)";
+                }
                 text += "\n";
             }
         }
-        if (text.isEmpty()) text = "O cardapio esta vazio.";
-        JOptionPane.showMessageDialog(this, text);
+        if (text.isEmpty()) {
+            text = "O cardapio esta vazio.";
+        }
+        Dialogs.message(this, text);
     }
 
     private void addItem() {
         try {
-            String section = JOptionPane.showInputDialog(this, "Nome da secao (ex: Bebidas):");
-            String name = JOptionPane.showInputDialog(this, "Nome do item:");
-            String description = JOptionPane.showInputDialog(this, "Descricao:");
-            BigDecimal price = new BigDecimal(JOptionPane.showInputDialog(this, "Preco (R$):"));
-            boolean dailySpecial = JOptionPane.showConfirmDialog(this, "E prato do dia?", "Item",
-                    JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
+            String section = Dialogs.askText(this, "Nome da secao (ex: Bebidas):");
+            String name = Dialogs.askText(this, "Nome do item:");
+            String description = Dialogs.askText(this, "Descricao:");
+            BigDecimal price = Dialogs.askMoney(this, "Preco (R$):");
+            boolean dailySpecial = Dialogs.confirm(this, "E prato do dia?", "Item");
 
             MenuItem item = new MenuItem(name, description, price, true, dailySpecial);
             frame.restaurantService.addMenuItem(restaurant, new MenuSection(section), item);
             frame.save();
-            JOptionPane.showMessageDialog(this, "Item adicionado!");
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Preco invalido.");
-        } catch (NullPointerException ex) {
-            JOptionPane.showMessageDialog(this, "Cancelado.");
+            Dialogs.message(this, "Item adicionado!");
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
+            Dialogs.message(this, ex.getMessage());
         }
     }
 
     private void createCoupon() {
         try {
-            String code = JOptionPane.showInputDialog(this, "Codigo do cupom:");
-            BigDecimal minValue = new BigDecimal(JOptionPane.showInputDialog(this, "Valor minimo do pedido (R$):"));
+            String code = Dialogs.askText(this, "Codigo do cupom:");
+            BigDecimal minValue = Dialogs.askMoney(this, "Valor minimo do pedido (R$):");
 
+            // diálogo com dois botões: retorna 0 para o primeiro e 1 para o segundo
             String[] types = { "Valor fixo", "Porcentagem" };
-            int type = JOptionPane.showOptionDialog(this, "Tipo de desconto:", "Cupom", 0,
+            int type = JOptionPane.showOptionDialog(this, "Tipo de desconto:", "Cupom", JOptionPane.DEFAULT_OPTION,
                     JOptionPane.QUESTION_MESSAGE, null, types, types[0]);
 
             Coupon coupon;
             if (type == 0) {
-                BigDecimal amount = new BigDecimal(JOptionPane.showInputDialog(this, "Valor do desconto (R$):"));
+                BigDecimal amount = Dialogs.askMoney(this, "Valor do desconto (R$):");
                 coupon = new FixedAmountCoupon(code, minValue, true, amount);
             } else if (type == 1) {
-                BigDecimal percentage = new BigDecimal(JOptionPane.showInputDialog(this, "Porcentagem de desconto:"));
+                BigDecimal percentage = Dialogs.askMoney(this, "Porcentagem de desconto:");
                 coupon = new PercentageCoupon(code, minValue, true, percentage);
             } else {
                 return;
@@ -157,13 +162,9 @@ public class RestaurantDashboard extends DashboardPanel {
 
             frame.restaurantService.createCoupon(restaurant, coupon);
             frame.save();
-            JOptionPane.showMessageDialog(this, "Cupom criado!");
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Valor invalido.");
-        } catch (NullPointerException ex) {
-            JOptionPane.showMessageDialog(this, "Cancelado.");
+            Dialogs.message(this, "Cupom criado!");
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
+            Dialogs.message(this, ex.getMessage());
         }
     }
 }
