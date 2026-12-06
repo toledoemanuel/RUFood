@@ -70,7 +70,7 @@ public abstract class User implements Identifiable, Serializable
     
     public void setPhone(String phone) throws ValidationException
     {
-        Validator.validateRequired(phone, "Telefone");
+        Validator.validatePhone(phone);
         this.phone = phone.trim(); 
     }
 

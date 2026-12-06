@@ -102,6 +102,22 @@ public final class Validator
             throw new ValidationException("O nome deve ter pelo menos 2 caracteres.");
     }
 
+    public static void validatePhone(String phone) throws ValidationException
+    {
+        if (phone == null || phone.trim().isBlank() || phone.isEmpty())
+            throw new ValidationException("O campo de telefone é obrigatório.");
+
+        // remove parênteses, hífens e espaços
+        String cleanPhone = phone.replaceAll("[\\s()-]", "");
+
+        // verifica se tem apenas números
+        if (!cleanPhone.matches("\\d+"))
+            throw new ValidationException("Apenas são permitidos números no telefone.");
+
+        if (cleanPhone.length() < 9)
+            throw new ValidationException("O telefone deve ter pelo menos 9 dígitos.");
+    }
+
     public static void validatePositive(double value, String field) throws ValidationException {
         // verifica caso uma eventual entrada do usuário em um determinado campo numérico não seja positiva
         // o formato !(value > 0) também verifica NaN.
