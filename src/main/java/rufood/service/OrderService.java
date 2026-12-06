@@ -5,7 +5,6 @@ package rufood.service;
 
 import rufood.exception.*;
 import rufood.model.orders.Order;
-import rufood.model.orders.OrderStatus;
 import rufood.model.users.Restaurant;
 import rufood.persistence.OrderRepository;
 
@@ -36,7 +35,6 @@ public class OrderService {
         if (order == null)
             throw new ValidationException("Pedido inválido.");
 
-        Restaurant restaurant = order.getRestaurant();
         order.getCustomer().debit(order.calculateTotal());
 
         try {
