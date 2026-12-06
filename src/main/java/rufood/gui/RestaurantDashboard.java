@@ -85,6 +85,46 @@ public class RestaurantDashboard extends DashboardPanel {
         refresh();
     }
 
+    // ---------- editar conta ----------
+
+    // as opções comuns (do DashboardPanel) + as opções do restaurante
+    @Override
+    protected List<String> editOptions() {
+        List<String> options = super.editOptions();
+        options.add("CNPJ");
+        options.add("Tipo de comida");
+        options.add("Horario de funcionamento");
+        options.add("Maximo de pedidos");
+        options.add("Endereco");
+        return options;
+    }
+
+    @Override
+    protected void editField(String option) throws Exception {
+        if (option.equals("CNPJ")) {
+            while (true) {
+                String cnpj = Dialogs.askText(this, "Novo CNPJ:", restaurant.getCnpj());
+                try {
+                    restaurant.setCnpj(cnpj);
+                    return;
+                } catch (ValidationException ex) {
+                    Dialogs.message(this, ex.getMessage());
+                }
+            }
+        } else if (option.equals("Tipo de comida")) {
+            restaurant.setFoodType(Dialogs.askRequiredText(this, "Novo tipo de comida:"));
+        } else if (option.equals("Horario de funcionamento")) {
+            restaurant.setOpeningHours(Dialogs.askRequiredText(this, "Novo horario de funcionamento:"));
+        } else if (option.equals("Maximo de pedidos")) {
+            restaurant.setMaxActiveOrders(Dialogs.askPositiveInt(this, "Novo maximo de pedidos ao mesmo tempo:"));
+        } else if (option.equals("Endereco")) {
+            restaurant.setAddress(Dialogs.askAddress(this));
+        } else {
+            // Nome, Email, Telefone e Senha são tratados pelo DashboardPanel
+            super.editField(option);
+        }
+    }
+
     // ---------- pedidos ----------
 
     private List<Order> ordersWithStatus(OrderStatus status) {
