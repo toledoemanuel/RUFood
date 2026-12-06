@@ -14,6 +14,8 @@ import rufood.model.orders.Order;
 import rufood.model.orders.OrderStatus;
 
 public class Courier extends User implements Rateable {
+    private static final long serialVersionUID = 1L;
+
     private String cpf;
     private boolean available;
     private BigDecimal minDeliveryFee;

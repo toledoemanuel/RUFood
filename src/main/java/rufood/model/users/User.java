@@ -18,6 +18,11 @@ import rufood.util.PasswordHasher;
 
 public abstract class User implements Identifiable, Serializable
 {
+    // Identifica a versão de User gravada pela serialização do Java.
+    // Na leitura, o Java compara esse valor com o do arquivo e rejeita versões diferentes.
+    // O valor explícito evita que mudanças compatíveis alterem o identificador automaticamente.
+    private static final long serialVersionUID = 1L;
+
     private static final int MIN_PASSWORD_LENGTH = 6;
 
     private String id;

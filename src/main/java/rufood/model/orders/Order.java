@@ -23,6 +23,8 @@ import java.util.Random;
 import java.util.UUID;
 
 public class Order implements Identifiable, Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String id;
     private String deliveryCode;
     private LocalDateTime createdAt;

@@ -14,6 +14,8 @@ import rufood.model.orders.OrderStatus;
 import rufood.util.Validator;
 
 public class Customer extends User {
+    private static final long serialVersionUID = 1L;
+
     private String cpf;
     private BigDecimal balance = BigDecimal.ZERO;
     private List<Address> addresses = new ArrayList<>();

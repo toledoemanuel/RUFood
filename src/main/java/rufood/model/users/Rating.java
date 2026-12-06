@@ -8,6 +8,8 @@ import java.time.LocalDate;
 import rufood.exception.ValidationException;
 
 public class Rating implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private int stars;
     private String comment;
     private LocalDate date;

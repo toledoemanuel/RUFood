@@ -12,6 +12,8 @@ import java.math.BigDecimal;
 import java.util.Objects;
 
 public abstract class Coupon implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String code;
     private BigDecimal minOrderValue;
     private boolean active;

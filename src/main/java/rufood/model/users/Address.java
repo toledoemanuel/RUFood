@@ -10,6 +10,8 @@ import rufood.util.Validator;
 
 public class Address implements Serializable
 {
+    private static final long serialVersionUID = 1L;
+
     private String street;
     private String number;
     private String district;

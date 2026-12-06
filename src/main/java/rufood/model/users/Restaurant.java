@@ -15,6 +15,8 @@ import rufood.model.orders.OrderStatus;
 
 public class Restaurant extends User implements Rateable 
 {
+    private static final long serialVersionUID = 1L;
+
     private String cnpj;
     private FoodType foodType;
     private String openingHours;

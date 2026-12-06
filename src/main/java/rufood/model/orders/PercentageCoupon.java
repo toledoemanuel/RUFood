@@ -10,6 +10,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 public class PercentageCoupon extends Coupon {
+    private static final long serialVersionUID = 1L;
+
     private BigDecimal percentage;
 
     public PercentageCoupon(String code, BigDecimal minOrderValue, boolean active, BigDecimal percentage, LocalDate expirationDate) throws ValidationException {

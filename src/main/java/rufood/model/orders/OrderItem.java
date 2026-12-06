@@ -11,6 +11,8 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 
 public class OrderItem implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private final MenuItem menuItem;
 
     private int quantity;

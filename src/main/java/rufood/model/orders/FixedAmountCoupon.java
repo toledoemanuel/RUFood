@@ -10,6 +10,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public class FixedAmountCoupon extends Coupon{
+    private static final long serialVersionUID = 1L;
+
     private BigDecimal discountAmount;
 
     public FixedAmountCoupon(String code, BigDecimal minOrderValue, boolean active, BigDecimal discountAmount, LocalDate expirationDate) throws ValidationException {
