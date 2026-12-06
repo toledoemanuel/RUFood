@@ -12,6 +12,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
+import rufood.exception.AuthenticationException;
 import rufood.model.users.User;
 
 // primeira tela: só botões, os dados são pedidos em diálogos
@@ -49,14 +50,23 @@ public class LoginPanel extends JPanel implements ActionListener {
         }
     }
 
+    // continua pedindo email e senha até o login dar certo ou o usuário cancelar
     private void login() {
         try {
-            String email = Dialogs.askText(this, "Email:");
-            String password = Dialogs.askPassword(this);
-            User user = frame.authService.login(email, password);
-            frame.openUserScreen(user);
+            String email = "";
+            while (true) {
+                email = Dialogs.askText(this, "Email:", email); // mostra o último email digitado
+                String password = Dialogs.askPassword(this);
+                try {
+                    User user = frame.authService.login(email, password);
+                    frame.openUserScreen(user);
+                    return;
+                } catch (AuthenticationException ex) {
+                    Dialogs.message(this, ex.getMessage());
+                }
+            }
         } catch (Exception ex) {
-            Dialogs.message(this, ex.getMessage());
+            Dialogs.showError(this, ex);
         }
     }
 }
