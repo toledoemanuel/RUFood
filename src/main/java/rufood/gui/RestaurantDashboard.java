@@ -30,6 +30,7 @@ public class RestaurantDashboard extends DashboardPanel {
     private JButton addItemButton;
     private JButton editItemButton;
     private JButton removeItemButton;
+    private JButton removeSectionButton;
     private JButton couponButton;
     private JButton openCloseButton;
 
@@ -46,6 +47,7 @@ public class RestaurantDashboard extends DashboardPanel {
         addItemButton = addButton("Adicionar item no cardapio");
         editItemButton = addButton("Editar item do cardapio");
         removeItemButton = addButton("Remover item do cardapio");
+        removeSectionButton = addButton("Remover secao do cardapio");
         couponButton = addButton("Criar cupom");
         openCloseButton = addButton(""); // o texto é definido em refresh()
 
@@ -72,6 +74,8 @@ public class RestaurantDashboard extends DashboardPanel {
             editItem();
         } else if (button == removeItemButton) {
             removeItem();
+        } else if (button == removeSectionButton) {
+            removeSection();
         } else if (button == couponButton) {
             createCoupon();
         } else if (button == openCloseButton) {
@@ -315,6 +319,31 @@ public class RestaurantDashboard extends DashboardPanel {
             frame.restaurantService.removeMenuItem(restaurant, item);
             frame.save();
             Dialogs.message(this, "Item removido!");
+        } catch (Exception ex) {
+            Dialogs.showError(this, ex);
+        }
+    }
+
+    // remove uma seção inteira (com todos os seus itens)
+    private void removeSection() {
+        try {
+            List<MenuSection> sections = restaurant.getMenu().getSections();
+            if (sections.isEmpty()) {
+                throw new ValidationException("O cardapio esta vazio.");
+            }
+            String[] options = new String[sections.size()];
+            for (int i = 0; i < sections.size(); i++) {
+                options[i] = sections.get(i).getName() + " (" + sections.get(i).getItems().size() + " itens)";
+            }
+            MenuSection section = sections.get(Dialogs.choose(this, "Qual secao voce quer remover?", "Remover secao", options));
+
+            if (!Dialogs.confirm(this, "Remover a secao " + section.getName() + " e todos os itens dela?", "Remover secao")) {
+                return;
+            }
+            restaurant.getMenu().removeSection(section);
+            frame.userRepository.save(restaurant);
+            frame.save();
+            Dialogs.message(this, "Secao removida!");
         } catch (Exception ex) {
             Dialogs.showError(this, ex);
         }
