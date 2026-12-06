@@ -67,6 +67,40 @@ public class CourierDashboard extends DashboardPanel {
         }
     }
 
+    // ---------- editar conta ----------
+
+    // as opções comuns (do DashboardPanel) + as opções do motoboy
+    @Override
+    protected List<String> editOptions() {
+        List<String> options = super.editOptions();
+        options.add("CPF");
+        options.add("Frete minimo");
+        options.add("Volume maximo");
+        return options;
+    }
+
+    @Override
+    protected void editField(String option) throws Exception {
+        if (option.equals("CPF")) {
+            while (true) {
+                String cpf = Dialogs.askText(this, "Novo CPF:", courier.getCpf());
+                try {
+                    courier.setCpf(cpf);
+                    return;
+                } catch (ValidationException ex) {
+                    Dialogs.message(this, ex.getMessage());
+                }
+            }
+        } else if (option.equals("Frete minimo")) {
+            courier.setMinDeliveryFee(Dialogs.askPositiveMoney(this, "Novo frete minimo (R$):"));
+        } else if (option.equals("Volume maximo")) {
+            courier.setMaxVolume(Dialogs.askPositiveInt(this, "Novo volume maximo:"));
+        } else {
+            // Nome, Email, Telefone e Senha são tratados pelo DashboardPanel
+            super.editField(option);
+        }
+    }
+
     private void changeAvailability() {
         courier.setAvailable(!courier.isAvailable());
         frame.userRepository.save(courier);
