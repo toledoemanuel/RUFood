@@ -3,7 +3,6 @@
 // Matrícula: 202535022 e 202576026
 
 package rufood.model.users;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,9 +13,10 @@ import rufood.exception.ValidationException;
 import rufood.model.orders.Order;
 import rufood.model.orders.OrderStatus;
 
-public class Restaurant extends User implements Rateable {
+public class Restaurant extends User implements Rateable 
+{
     private String cnpj;
-    private String foodType;
+    private FoodType foodType;
     private String openingHours;
     private boolean open;
     private int maxActiveOrders;
@@ -33,12 +33,11 @@ public class Restaurant extends User implements Rateable {
         this.coupons = new ArrayList<>();
     }
 
-    public Restaurant(String name, String email, String password, String phone, String cnpj, String foodType, String openingHours, int maxActiveOrders, Address address)
+    public Restaurant(String name, String email, String password, String phone, String cnpj, FoodType foodType, String openingHours, int maxActiveOrders, Address address)
             throws ValidationException {
 
         super(name, email, password, phone);
         setCnpj(cnpj);
-        setFoodType(foodType);
         setOpeningHours(openingHours);
         setMaxActiveOrders(maxActiveOrders);
         setAddress(address);
@@ -58,12 +57,14 @@ public class Restaurant extends User implements Rateable {
         this.cnpj = cnpj;
     }
 
-    public String getFoodType() {
+    public FoodType getFoodTypes() {
         return foodType;
     }
 
-    public void setFoodType(String foodType) throws ValidationException {
-        Validator.validateRequired(foodType, "tipo de comida");
+    public void setFoodType(FoodType foodType) throws ValidationException
+    {
+        if (foodType == null)
+            throw new ValidationException("O campo tipo de comida é obrigatório.");
         this.foodType = foodType;
     }
 
