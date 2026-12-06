@@ -4,6 +4,8 @@
 package rufood.gui;
 
 import java.awt.GridLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.math.BigDecimal;
 
 import javax.swing.JButton;
@@ -19,17 +21,16 @@ import rufood.model.users.Restaurant;
 import rufood.model.users.User;
 
 // tela de cadastro: um botão para cada tipo de conta, depois os dados são pedidos em diálogos
-public class RegisterPanel extends JPanel {
+public class RegisterPanel extends JPanel implements ActionListener {
     private MainFrame frame;
+    private JButton customerButton = new JButton("Sou cliente");
+    private JButton restaurantButton = new JButton("Sou restaurante");
+    private JButton courierButton = new JButton("Sou motoboy");
+    private JButton backButton = new JButton("Voltar");
 
     public RegisterPanel(MainFrame frame) {
         this.frame = frame;
         setLayout(new GridLayout(5, 1, 10, 10));
-
-        JButton customerButton = new JButton("Sou cliente");
-        JButton restaurantButton = new JButton("Sou restaurante");
-        JButton courierButton = new JButton("Sou motoboy");
-        JButton backButton = new JButton("Voltar");
 
         add(new JLabel("Que tipo de conta voce quer criar?", SwingConstants.CENTER));
         add(customerButton);
@@ -37,10 +38,23 @@ public class RegisterPanel extends JPanel {
         add(courierButton);
         add(backButton);
 
-        customerButton.addActionListener(e -> registerCustomer());
-        restaurantButton.addActionListener(e -> registerRestaurant());
-        courierButton.addActionListener(e -> registerCourier());
-        backButton.addActionListener(e -> frame.showLogin());
+        customerButton.addActionListener(this);
+        restaurantButton.addActionListener(this);
+        courierButton.addActionListener(this);
+        backButton.addActionListener(this);
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        if (e.getSource() == customerButton) {
+            registerCustomer();
+        } else if (e.getSource() == restaurantButton) {
+            registerRestaurant();
+        } else if (e.getSource() == courierButton) {
+            registerCourier();
+        } else if (e.getSource() == backButton) {
+            frame.showLogin();
+        }
     }
 
     private void registerCustomer() {

@@ -4,6 +4,8 @@
 package rufood.gui;
 
 import java.awt.GridLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -13,26 +15,38 @@ import javax.swing.SwingConstants;
 import rufood.model.users.User;
 
 // primeira tela: só botões, os dados são pedidos em diálogos
-public class LoginPanel extends JPanel {
+// implementa ActionListener: a própria classe trata os cliques dos botões em actionPerformed
+public class LoginPanel extends JPanel implements ActionListener {
     private MainFrame frame;
+    private JButton loginButton = new JButton("Entrar");
+    private JButton registerButton = new JButton("Criar conta");
+    private JButton closeButton = new JButton("Fechar programa");
 
     public LoginPanel(MainFrame frame) {
         this.frame = frame;
         setLayout(new GridLayout(4, 1, 10, 10));
-
-        JButton loginButton = new JButton("Entrar");
-        JButton registerButton = new JButton("Criar conta");
-        JButton closeButton = new JButton("Fechar programa");
 
         add(new JLabel("Bem vindo ao RUFood!", SwingConstants.CENTER));
         add(loginButton);
         add(registerButton);
         add(closeButton);
 
-        // "e -> login()" significa: quando o botão é clicado, chama login()
-        loginButton.addActionListener(e -> login());
-        registerButton.addActionListener(e -> frame.showRegister());
-        closeButton.addActionListener(e -> System.exit(0));
+        // "this" significa que este painel será avisado quando os botões forem clicados
+        loginButton.addActionListener(this);
+        registerButton.addActionListener(this);
+        closeButton.addActionListener(this);
+    }
+
+    // chamado quando qualquer um dos botões é clicado, getSource() diz qual foi
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        if (e.getSource() == loginButton) {
+            login();
+        } else if (e.getSource() == registerButton) {
+            frame.showRegister();
+        } else if (e.getSource() == closeButton) {
+            System.exit(0);
+        }
     }
 
     private void login() {
