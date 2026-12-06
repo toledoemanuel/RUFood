@@ -1,5 +1,5 @@
-// Autor: Gabriel Moljo Domingues
-// Matrícula: 202576024
+// Autor: Emanuel Nunes Gonçalves Toledo e Gabriel Moljo Domingues
+// Matrícula: 202535022 e 202576024
 
 package rufood.model.users;
 
