@@ -215,13 +215,29 @@ public class CustomerDashboard extends DashboardPanel {
 
             applyCoupon(order, r);
 
-            String summary = "Subtotal: R$ " + order.getSubtotal()
-                    + "\nFrete: R$ " + order.getDeliveryFee()
-                    + "\nDesconto: R$ " + order.getDiscount()
-                    + "\nTotal: R$ " + order.calculateTotal()
-                    + "\n\nConfirmar pedido?";
-            if (!Dialogs.confirm(this, summary, "Pedido")) {
-                return;
+            // resumo do pedido: se houver cupom, ele pode ser removido antes de confirmar
+            while (true) {
+                String summary = "Subtotal: R$ " + order.getSubtotal()
+                        + "\nFrete: R$ " + order.getDeliveryFee()
+                        + "\nDesconto: R$ " + order.getDiscount()
+                        + "\nTotal: R$ " + order.calculateTotal()
+                        + "\n\nConfirmar pedido?";
+
+                String[] buttons;
+                if (order.getCoupon() != null) {
+                    buttons = new String[] { "Confirmar", "Remover cupom", "Cancelar" };
+                } else {
+                    buttons = new String[] { "Confirmar", "Cancelar" };
+                }
+                String chosen = buttons[Dialogs.chooseButton(this, summary, "Pedido", buttons)];
+
+                if (chosen.equals("Confirmar")) {
+                    break;
+                } else if (chosen.equals("Remover cupom")) {
+                    order.removeCoupon();
+                } else {
+                    return;
+                }
             }
 
             frame.orderService.placeOrder(order);
