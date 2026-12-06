@@ -88,8 +88,14 @@ public abstract class DashboardPanel extends JPanel implements ActionListener {
     private void editAccount() {
         try {
             List<String> options = editOptions();
+            options.add("Excluir conta"); // sempre a última opção
             String[] array = options.toArray(new String[0]); // o diálogo precisa de um array
             int position = Dialogs.choose(this, "O que voce quer alterar?", "Alterar Cadastro", array);
+
+            if (options.get(position).equals("Excluir conta")) {
+                deleteAccount();
+                return;
+            }
 
             editField(options.get(position));
 
@@ -101,6 +107,18 @@ public abstract class DashboardPanel extends JPanel implements ActionListener {
         } catch (Exception ex) {
             Dialogs.showError(this, ex);
         }
+    }
+
+    private void deleteAccount() throws Exception {
+        boolean sure = Dialogs.confirm(this, "Tem certeza que quer excluir a sua conta? Isso nao pode ser desfeito.",
+                "Excluir conta");
+        if (!sure) {
+            return;
+        }
+        // deleteAccount remove o usuário, salva o arquivo e faz o logout
+        frame.authService.deleteAccount(user);
+        Dialogs.message(this, "Conta excluida.");
+        frame.showLogin();
     }
 
     // opções que todo usuário tem
