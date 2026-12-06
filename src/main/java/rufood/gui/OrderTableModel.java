@@ -26,13 +26,6 @@ public class OrderTableModel extends AbstractTableModel {
         fireTableDataChanged();
     }
 
-    public Order getOrder(int row) {
-        if (row < 0 || row >= orders.size()) {
-            return null;
-        }
-        return orders.get(row);
-    }
-
     @Override
     public int getRowCount() {
         return orders.size();
