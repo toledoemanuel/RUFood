@@ -27,6 +27,7 @@ public class CustomerDashboard extends DashboardPanel {
     private JButton menuButton;
     private JButton orderButton;
     private JButton myOrdersButton;
+    private JButton pendingButton;
     private JButton rateRestaurantButton;
     private JButton rateCourierButton;
     private JButton tipButton;
@@ -42,6 +43,7 @@ public class CustomerDashboard extends DashboardPanel {
         menuButton = addButton("Ver cardapio");
         orderButton = addButton("Fazer pedido");
         myOrdersButton = addButton("Meus pedidos");
+        pendingButton = addButton("Pedidos pendentes (falta avaliar)");
         rateRestaurantButton = addButton("Avaliar restaurante");
         rateCourierButton = addButton("Avaliar motoboy");
         tipButton = addButton("Dar gorjeta");
@@ -64,6 +66,8 @@ public class CustomerDashboard extends DashboardPanel {
             placeOrder();
         } else if (button == myOrdersButton) {
             showOrders(frame.orderRepository.findByCustomer(customer), true);
+        } else if (button == pendingButton) {
+            showPendingOrders(true);
         } else if (button == rateRestaurantButton) {
             rateRestaurant();
         } else if (button == rateCourierButton) {

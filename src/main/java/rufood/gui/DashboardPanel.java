@@ -215,6 +215,13 @@ public abstract class DashboardPanel extends JPanel implements ActionListener {
         return text;
     }
 
+    // pedidos esperando alguma ação deste usuário
+    // getOrdersAwaitingAction é abstrato em User, então cada tipo (cliente, restaurante, motoboy)
+    // retorna uma lista diferente (polimorfismo)
+    protected void showPendingOrders(boolean showCode) {
+        showOrders(user.getOrdersAwaitingAction(frame.orderRepository.findAll()), showCode);
+    }
+
     // mostra os pedidos em uma tabela dentro de um diálogo
     protected void showOrders(List<Order> orders, boolean showCode) {
         if (orders.isEmpty()) {
