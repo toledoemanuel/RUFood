@@ -91,7 +91,7 @@ public abstract class DashboardPanel extends JPanel implements ActionListener {
     }
 
     // abre um diálogo para o usuário escolher um pedido da lista
-    protected Order chooseOrder(List<Order> orders, String question) throws ValidationException {
+    protected Order chooseOrder(List<Order> orders, String question) throws ValidationException, CancelledException {
         if (orders.isEmpty()) {
             throw new ValidationException("Nenhum pedido pra escolher.");
         }

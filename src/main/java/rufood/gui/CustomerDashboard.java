@@ -9,6 +9,7 @@ import java.util.List;
 
 import javax.swing.JButton;
 
+import rufood.exception.InvalidCouponException;
 import rufood.exception.ValidationException;
 import rufood.model.menus.MenuItem;
 import rufood.model.menus.MenuSection;
@@ -91,7 +92,7 @@ public class CustomerDashboard extends DashboardPanel {
             String name = Dialogs.askText(this, "Nome do restaurante:");
             showRestaurants(frame.restaurantService.searchByName(name));
         } catch (Exception ex) {
-            Dialogs.message(this, ex.getMessage());
+            Dialogs.showError(this, ex);
         }
     }
 
@@ -100,7 +101,7 @@ public class CustomerDashboard extends DashboardPanel {
             String type = Dialogs.askText(this, "Tipo de comida:");
             showRestaurants(frame.restaurantService.searchByFoodType(type));
         } catch (Exception ex) {
-            Dialogs.message(this, ex.getMessage());
+            Dialogs.showError(this, ex);
         }
     }
 
@@ -122,7 +123,7 @@ public class CustomerDashboard extends DashboardPanel {
         Dialogs.message(this, text);
     }
 
-    private Restaurant chooseRestaurant() throws ValidationException {
+    private Restaurant chooseRestaurant() throws ValidationException, CancelledException {
         List<Restaurant> restaurants = frame.restaurantService.searchByName("");
         if (restaurants.isEmpty()) {
             throw new ValidationException("Nenhum restaurante cadastrado.");
@@ -154,7 +155,7 @@ public class CustomerDashboard extends DashboardPanel {
             }
             Dialogs.message(this, text);
         } catch (Exception ex) {
-            Dialogs.message(this, ex.getMessage());
+            Dialogs.showError(this, ex);
         }
     }
 
@@ -175,12 +176,12 @@ public class CustomerDashboard extends DashboardPanel {
 
             // o pedido é criado com o primeiro item, os outros são adicionados depois
             MenuItem item = chooseItem(items);
-            int quantity = Dialogs.askInt(this, "Quantidade:", "1");
+            int quantity = Dialogs.askPositiveInt(this, "Quantidade:", "1");
             Order order = new Order(customer, r, address, item, quantity);
 
             while (Dialogs.confirm(this, "Quer adicionar mais um item?", "Pedido")) {
                 item = chooseItem(items);
-                quantity = Dialogs.askInt(this, "Quantidade:", "1");
+                quantity = Dialogs.askPositiveInt(this, "Quantidade:", "1");
                 order.addItem(item, quantity);
             }
 
@@ -200,11 +201,11 @@ public class CustomerDashboard extends DashboardPanel {
             Dialogs.message(this, "Pedido feito! Seu codigo de entrega e " + order.getDeliveryCode());
             refresh();
         } catch (Exception ex) {
-            Dialogs.message(this, ex.getMessage());
+            Dialogs.showError(this, ex);
         }
     }
 
-    private Address chooseAddress() throws ValidationException {
+    private Address chooseAddress() throws CancelledException {
         List<Address> addresses = customer.getAddresses();
         String[] options = new String[addresses.size()];
         for (int i = 0; i < addresses.size(); i++) {
@@ -214,7 +215,7 @@ public class CustomerDashboard extends DashboardPanel {
         return addresses.get(position);
     }
 
-    private MenuItem chooseItem(List<MenuItem> items) throws ValidationException {
+    private MenuItem chooseItem(List<MenuItem> items) throws CancelledException {
         String[] options = new String[items.size()];
         for (int i = 0; i < items.size(); i++) {
             options[i] = items.get(i).getName() + " - R$ " + items.get(i).getPrice();
@@ -223,16 +224,24 @@ public class CustomerDashboard extends DashboardPanel {
         return items.get(position);
     }
 
+    // continua pedindo o cupom até ele funcionar ou o campo ficar vazio (sem cupom)
     private void applyCoupon(Order order, Restaurant r) throws Exception {
-        String code = Dialogs.askText(this, "Codigo do cupom (deixe vazio se nao tiver):");
-        if (code.isBlank()) {
-            return;
-        }
-        Coupon coupon = r.findCoupon(code);
-        if (coupon == null) {
-            Dialogs.message(this, "Cupom nao encontrado, o pedido vai sem cupom.");
-        } else {
-            order.applyCoupon(coupon);
+        while (true) {
+            String code = Dialogs.askText(this, "Codigo do cupom (deixe vazio se nao tiver):");
+            if (code.isBlank()) {
+                return;
+            }
+            Coupon coupon = r.findCoupon(code);
+            if (coupon == null) {
+                Dialogs.message(this, "Cupom nao encontrado.");
+            } else {
+                try {
+                    order.applyCoupon(coupon);
+                    return;
+                } catch (InvalidCouponException ex) {
+                    Dialogs.message(this, ex.getMessage());
+                }
+            }
         }
     }
 
@@ -249,54 +258,87 @@ public class CustomerDashboard extends DashboardPanel {
         return delivered;
     }
 
+    // pedidos entregues cujo restaurante ainda não foi avaliado
+    private List<Order> ordersToRateRestaurant() {
+        List<Order> result = new ArrayList<>();
+        for (Order o : deliveredOrders()) {
+            if (o.getRestaurantRating() == null) {
+                result.add(o);
+            }
+        }
+        return result;
+    }
+
+    // pedidos entregues com um motoboy que ainda não foi avaliado
+    private List<Order> ordersToRateCourier() {
+        List<Order> result = new ArrayList<>();
+        for (Order o : deliveredOrders()) {
+            if (o.getCourier() != null && o.getCourierRating() == null) {
+                result.add(o);
+            }
+        }
+        return result;
+    }
+
     private void rateRestaurant() {
         try {
-            Order order = chooseOrder(deliveredOrders(), "Qual pedido voce quer avaliar?");
-            int stars = Dialogs.askInt(this, "Quantas estrelas (1 a 5)?");
+            Order order = chooseOrder(ordersToRateRestaurant(), "Qual pedido voce quer avaliar?");
+            int stars = Dialogs.askIntBetween(this, "Quantas estrelas (1 a 5)?", 1, 5);
             String comment = Dialogs.askText(this, "Comentario:");
             frame.restaurantService.rateRestaurant(customer, order, stars, comment);
             frame.save();
             Dialogs.message(this, "Obrigado pela avaliacao!");
         } catch (Exception ex) {
-            Dialogs.message(this, ex.getMessage());
+            Dialogs.showError(this, ex);
         }
     }
 
     private void rateCourier() {
         try {
-            Order order = chooseOrder(deliveredOrders(), "Qual pedido voce quer avaliar?");
-            int stars = Dialogs.askInt(this, "Quantas estrelas (1 a 5)?");
+            Order order = chooseOrder(ordersToRateCourier(), "Qual pedido voce quer avaliar?");
+            int stars = Dialogs.askIntBetween(this, "Quantas estrelas (1 a 5)?", 1, 5);
             String comment = Dialogs.askText(this, "Comentario:");
             frame.deliveryService.rateCourier(customer, order, stars, comment);
             frame.save();
             Dialogs.message(this, "Obrigado pela avaliacao!");
         } catch (Exception ex) {
-            Dialogs.message(this, ex.getMessage());
+            Dialogs.showError(this, ex);
         }
     }
 
     private void giveTip() {
         try {
             Order order = chooseOrder(deliveredOrders(), "Pra qual pedido e a gorjeta?");
-            BigDecimal amount = Dialogs.askMoney(this, "Valor da gorjeta (R$):");
+            BigDecimal amount = askAmountInsideBalance("Valor da gorjeta (R$):");
             frame.deliveryService.giveTip(customer, order, amount);
             frame.save();
             Dialogs.message(this, "Gorjeta enviada!");
             refresh();
         } catch (Exception ex) {
-            Dialogs.message(this, ex.getMessage());
+            Dialogs.showError(this, ex);
+        }
+    }
+
+    // continua perguntando até o valor não ser maior que o saldo
+    private BigDecimal askAmountInsideBalance(String question) throws CancelledException {
+        while (true) {
+            BigDecimal amount = Dialogs.askPositiveMoney(this, question);
+            if (amount.compareTo(customer.getBalance()) <= 0) {
+                return amount;
+            }
+            Dialogs.message(this, "Saldo insuficiente. Seu saldo e R$ " + customer.getBalance());
         }
     }
 
     private void addCredit() {
         try {
-            BigDecimal amount = Dialogs.askMoney(this, "Quanto quer adicionar (R$)?");
+            BigDecimal amount = Dialogs.askPositiveMoney(this, "Quanto quer adicionar (R$)?");
             customer.addCredit(amount);
             frame.userRepository.save(customer);
             frame.save();
             refresh();
         } catch (Exception ex) {
-            Dialogs.message(this, ex.getMessage());
+            Dialogs.showError(this, ex);
         }
     }
 }

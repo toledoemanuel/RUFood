@@ -28,6 +28,10 @@ public class RegisterPanel extends JPanel implements ActionListener {
     private JButton courierButton = new JButton("Sou motoboy");
     private JButton backButton = new JButton("Voltar");
 
+    // objetos vazios usados só para validar cada campo com os setters do modelo
+    private Customer customerChecker = new Customer();
+    private Restaurant restaurantChecker = new Restaurant();
+
     public RegisterPanel(MainFrame frame) {
         this.frame = frame;
         setLayout(new GridLayout(5, 1, 10, 10));
@@ -59,53 +63,53 @@ public class RegisterPanel extends JPanel implements ActionListener {
 
     private void registerCustomer() {
         try {
-            String name = Dialogs.askText(this, "Nome:");
-            String email = Dialogs.askText(this, "Email:");
-            String password = Dialogs.askPassword(this);
-            String phone = Dialogs.askText(this, "Telefone:");
-            String cpf = Dialogs.askText(this, "CPF:");
+            String name = askName();
+            String email = askEmail();
+            String password = askNewPassword();
+            String phone = askPhone();
+            String cpf = askCpf();
             Address address = askAddress();
 
             Customer customer = new Customer(name, email, password, phone, cpf, address);
             finishRegister(customer);
         } catch (Exception ex) {
-            Dialogs.message(this, ex.getMessage());
+            Dialogs.showError(this, ex);
         }
     }
 
     private void registerRestaurant() {
         try {
-            String name = Dialogs.askText(this, "Nome:");
-            String email = Dialogs.askText(this, "Email:");
-            String password = Dialogs.askPassword(this);
-            String phone = Dialogs.askText(this, "Telefone:");
-            String cnpj = Dialogs.askText(this, "CNPJ:");
-            String foodType = Dialogs.askText(this, "Tipo de comida (ex: pizza, japonesa):");
-            String hours = Dialogs.askText(this, "Horario de funcionamento (ex: 18h as 23h):");
-            int maxOrders = Dialogs.askInt(this, "Maximo de pedidos ao mesmo tempo:");
+            String name = askName();
+            String email = askEmail();
+            String password = askNewPassword();
+            String phone = askPhone();
+            String cnpj = askCnpj();
+            String foodType = Dialogs.askRequiredText(this, "Tipo de comida (ex: pizza, japonesa):");
+            String hours = Dialogs.askRequiredText(this, "Horario de funcionamento (ex: 18h as 23h):");
+            int maxOrders = Dialogs.askPositiveInt(this, "Maximo de pedidos ao mesmo tempo:");
             Address address = askAddress();
 
             Restaurant restaurant = new Restaurant(name, email, password, phone, cnpj, foodType, hours, maxOrders, address);
             finishRegister(restaurant);
         } catch (Exception ex) {
-            Dialogs.message(this, ex.getMessage());
+            Dialogs.showError(this, ex);
         }
     }
 
     private void registerCourier() {
         try {
-            String name = Dialogs.askText(this, "Nome:");
-            String email = Dialogs.askText(this, "Email:");
-            String password = Dialogs.askPassword(this);
-            String phone = Dialogs.askText(this, "Telefone:");
-            String cpf = Dialogs.askText(this, "CPF:");
-            BigDecimal minFee = Dialogs.askMoney(this, "Frete minimo que voce aceita (R$):");
-            int maxVolume = Dialogs.askInt(this, "Volume maximo que voce carrega:");
+            String name = askName();
+            String email = askEmail();
+            String password = askNewPassword();
+            String phone = askPhone();
+            String cpf = askCpf();
+            BigDecimal minFee = Dialogs.askPositiveMoney(this, "Frete minimo que voce aceita (R$):");
+            int maxVolume = Dialogs.askPositiveInt(this, "Volume maximo que voce carrega:");
 
             Courier courier = new Courier(name, email, password, phone, cpf, minFee, maxVolume);
             finishRegister(courier);
         } catch (Exception ex) {
-            Dialogs.message(this, ex.getMessage());
+            Dialogs.showError(this, ex);
         }
     }
 
@@ -116,10 +120,89 @@ public class RegisterPanel extends JPanel implements ActionListener {
         frame.showLogin();
     }
 
-    private Address askAddress() throws ValidationException {
-        String street = Dialogs.askText(this, "Rua:");
-        String number = Dialogs.askText(this, "Numero:");
-        String district = Dialogs.askText(this, "Bairro:");
+    // ---------- campos ----------
+    // cada método continua perguntando até o valor ser válido (ou o usuário cancelar)
+    // para validar o valor usamos os setters do modelo, assim as regras são as mesmas do modelo
+
+    private String askName() throws CancelledException {
+        while (true) {
+            String name = Dialogs.askText(this, "Nome:");
+            try {
+                customerChecker.setName(name);
+                return name;
+            } catch (ValidationException ex) {
+                Dialogs.message(this, ex.getMessage());
+            }
+        }
+    }
+
+    private String askEmail() throws CancelledException {
+        while (true) {
+            String email = Dialogs.askText(this, "Email:");
+            try {
+                customerChecker.setEmail(email);
+                if (frame.userRepository.findByEmail(email.trim()) == null) {
+                    return email.trim();
+                }
+                Dialogs.message(this, "Ja existe uma conta com esse email.");
+            } catch (ValidationException ex) {
+                Dialogs.message(this, ex.getMessage());
+            }
+        }
+    }
+
+    private String askNewPassword() throws CancelledException {
+        while (true) {
+            String password = Dialogs.askPassword(this);
+            try {
+                customerChecker.changePassword(password);
+                return password;
+            } catch (ValidationException ex) {
+                Dialogs.message(this, ex.getMessage());
+            }
+        }
+    }
+
+    private String askPhone() throws CancelledException {
+        while (true) {
+            String phone = Dialogs.askText(this, "Telefone:");
+            try {
+                customerChecker.setPhone(phone);
+                return phone;
+            } catch (ValidationException ex) {
+                Dialogs.message(this, ex.getMessage());
+            }
+        }
+    }
+
+    private String askCpf() throws CancelledException {
+        while (true) {
+            String cpf = Dialogs.askText(this, "CPF:");
+            try {
+                customerChecker.setCpf(cpf);
+                return cpf;
+            } catch (ValidationException ex) {
+                Dialogs.message(this, ex.getMessage());
+            }
+        }
+    }
+
+    private String askCnpj() throws CancelledException {
+        while (true) {
+            String cnpj = Dialogs.askText(this, "CNPJ:");
+            try {
+                restaurantChecker.setCnpj(cnpj);
+                return cnpj;
+            } catch (ValidationException ex) {
+                Dialogs.message(this, ex.getMessage());
+            }
+        }
+    }
+
+    private Address askAddress() throws CancelledException, ValidationException {
+        String street = Dialogs.askRequiredText(this, "Rua:");
+        String number = Dialogs.askRequiredText(this, "Numero:");
+        String district = Dialogs.askRequiredText(this, "Bairro:");
         int x = Dialogs.askInt(this, "Coordenada X do endereco:");
         int y = Dialogs.askInt(this, "Coordenada Y do endereco:");
         return new Address(street, number, district, x, y);
