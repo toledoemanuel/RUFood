@@ -22,6 +22,7 @@ import rufood.model.users.Restaurant;
 public class RestaurantDashboard extends DashboardPanel {
     private Restaurant restaurant;
     private JButton ordersButton;
+    private JButton pendingButton;
     private JButton acceptButton;
     private JButton rejectButton;
     private JButton dispatchButton;
@@ -35,6 +36,7 @@ public class RestaurantDashboard extends DashboardPanel {
         this.restaurant = restaurant;
 
         ordersButton = addButton("Ver pedidos");
+        pendingButton = addButton("Pedidos pendentes");
         acceptButton = addButton("Aceitar pedido");
         rejectButton = addButton("Recusar pedido");
         dispatchButton = addButton("Pedido saiu pra entrega");
@@ -50,6 +52,8 @@ public class RestaurantDashboard extends DashboardPanel {
     protected void buttonClicked(Object button) {
         if (button == ordersButton) {
             showOrders(frame.orderRepository.findByRestaurant(restaurant), false);
+        } else if (button == pendingButton) {
+            showPendingOrders(false);
         } else if (button == acceptButton) {
             accept();
         } else if (button == rejectButton) {

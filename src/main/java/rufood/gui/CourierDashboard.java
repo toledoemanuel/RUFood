@@ -21,6 +21,7 @@ public class CourierDashboard extends DashboardPanel {
     private JButton availableOrdersButton;
     private JButton takeButton;
     private JButton myDeliveriesButton;
+    private JButton pendingButton;
     private JButton finishButton;
     private JButton earningsButton;
     private JButton availableButton;
@@ -32,6 +33,7 @@ public class CourierDashboard extends DashboardPanel {
         availableOrdersButton = addButton("Ver pedidos disponiveis");
         takeButton = addButton("Pegar entrega");
         myDeliveriesButton = addButton("Minhas entregas");
+        pendingButton = addButton("Entregas pendentes");
         finishButton = addButton("Finalizar entrega");
         earningsButton = addButton("Ganhos de hoje");
         availableButton = addButton(""); // o texto é definido em refresh()
@@ -47,6 +49,8 @@ public class CourierDashboard extends DashboardPanel {
             takeDelivery();
         } else if (button == myDeliveriesButton) {
             showOrders(frame.orderRepository.findByCourier(courier), false);
+        } else if (button == pendingButton) {
+            showPendingOrders(false);
         } else if (button == finishButton) {
             finishDelivery();
         } else if (button == earningsButton) {
