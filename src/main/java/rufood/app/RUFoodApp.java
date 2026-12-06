@@ -8,6 +8,7 @@ import javax.swing.JOptionPane;
 import rufood.gui.MainFrame;
 
 public class RUFoodApp {
+
     public static void main(String[] args) {
         try {
             MainFrame frame = new MainFrame();

@@ -85,13 +85,4 @@ public class MainFrame extends JFrame {
             JOptionPane.showMessageDialog(this, "Erro ao salvar: " + e.getMessage());
         }
     }
-
-    public static void main(String[] args) {
-        try {
-            MainFrame frame = new MainFrame();
-            frame.setVisible(true);
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(null, "Erro ao abrir o programa: " + e.getMessage());
-        }
-    }
 }
