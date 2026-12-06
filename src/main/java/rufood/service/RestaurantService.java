@@ -16,6 +16,7 @@ import rufood.model.users.Restaurant;
 import rufood.persistence.OrderRepository;
 import rufood.persistence.UserRepository;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -157,8 +158,28 @@ public class RestaurantService {
         if (restaurant == null) {
             throw new ValidationException("Restaurante inválido.");
         }
+        if(coupon == null){
+            throw new ValidationException("Cupom inválido.");
+        }
+        if(!coupon.isValid(LocalDate.now())){
+            throw new ValidationException("Validade do cupom expirada.");
+        }
         restaurant.addCoupon(coupon);
         userRepository.save(restaurant);
+    }
+
+    public Coupon findCoupon(Restaurant restaurant, String code) throws ValidationException{
+        if (restaurant == null) {
+            throw new ValidationException("Restaurante inválido.");
+        }
+        return restaurant.findCoupon(code);
+    }
+
+    public List<Coupon> getCoupons(Restaurant restaurant) throws ValidationException{
+        if (restaurant == null) {
+            throw new ValidationException("Restaurante inválido.");
+        }
+        return restaurant.getCoupons();
     }
 
     public void rateRestaurant(Customer customer, Order order, int stars, String comment)
