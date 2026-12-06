@@ -17,6 +17,7 @@ import rufood.model.orders.FixedAmountCoupon;
 import rufood.model.orders.Order;
 import rufood.model.orders.OrderStatus;
 import rufood.model.orders.PercentageCoupon;
+import rufood.model.users.Courier;
 import rufood.model.users.Restaurant;
 
 public class RestaurantDashboard extends DashboardPanel {
@@ -34,6 +35,7 @@ public class RestaurantDashboard extends DashboardPanel {
     private JButton couponButton;
     private JButton showCouponsButton;
     private JButton removeCouponButton;
+    private JButton couriersButton;
     private JButton openCloseButton;
 
     public RestaurantDashboard(MainFrame frame, Restaurant restaurant) {
@@ -53,6 +55,7 @@ public class RestaurantDashboard extends DashboardPanel {
         couponButton = addButton("Criar cupom");
         showCouponsButton = addButton("Ver cupons");
         removeCouponButton = addButton("Remover cupom");
+        couriersButton = addButton("Ver motoboys disponiveis");
         openCloseButton = addButton(""); // o texto é definido em refresh()
 
         refresh();
@@ -86,6 +89,8 @@ public class RestaurantDashboard extends DashboardPanel {
             showCoupons();
         } else if (button == removeCouponButton) {
             removeCoupon();
+        } else if (button == couriersButton) {
+            showAvailableCouriers();
         } else if (button == openCloseButton) {
             openOrClose();
         }
@@ -100,6 +105,22 @@ public class RestaurantDashboard extends DashboardPanel {
             infoLabel.setText("Restaurante FECHADO   Nota: " + restaurant.getAverageRating());
             openCloseButton.setText("Abrir restaurante");
         }
+    }
+
+    // motoboys disponíveis agora, com o frete mínimo e o volume que aceitam
+    private void showAvailableCouriers() {
+        List<Courier> couriers = frame.userRepository.findAvailableCouriers();
+        if (couriers.isEmpty()) {
+            Dialogs.message(this, "Nenhum motoboy disponivel agora.");
+            return;
+        }
+        String text = "";
+        for (Courier courier : couriers) {
+            text += courier.getName() + " - frete minimo R$ " + courier.getMinDeliveryFee()
+                    + " - volume maximo " + courier.getMaxVolume()
+                    + " - nota " + courier.getAverageRating() + "\n";
+        }
+        Dialogs.message(this, text);
     }
 
     private void openOrClose() {
