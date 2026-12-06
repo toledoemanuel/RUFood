@@ -7,12 +7,13 @@ import rufood.exception.ValidationException;
 import rufood.util.Validator;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 public class FixedAmountCoupon extends Coupon{
     private BigDecimal discountAmount;
 
-    public FixedAmountCoupon(String code, BigDecimal minOrderValue, boolean active, BigDecimal discountAmount) throws ValidationException {
-        super(code, minOrderValue, active);
+    public FixedAmountCoupon(String code, BigDecimal minOrderValue, boolean active, BigDecimal discountAmount, LocalDate expirationDate) throws ValidationException {
+        super(code, minOrderValue, active, expirationDate);
         setDiscountAmount(discountAmount);
     }
 
