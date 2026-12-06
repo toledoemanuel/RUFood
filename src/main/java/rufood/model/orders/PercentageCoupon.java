@@ -5,15 +5,15 @@ package rufood.model.orders;
 
 import rufood.exception.ValidationException;
 import rufood.util.Validator;
-
+import java.time.LocalDate;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 public class PercentageCoupon extends Coupon {
     private BigDecimal percentage;
 
-    public PercentageCoupon(String code, BigDecimal minOrderValue, boolean active, BigDecimal percentage) throws ValidationException {
-        super(code, minOrderValue, active);
+    public PercentageCoupon(String code, BigDecimal minOrderValue, boolean active, BigDecimal percentage, LocalDate expirationDate) throws ValidationException {
+        super(code, minOrderValue, active, expirationDate);
         setPercentage(percentage);
     }
 
