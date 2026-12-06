@@ -21,22 +21,50 @@ import rufood.model.users.Restaurant;
 
 public class RestaurantDashboard extends DashboardPanel {
     private Restaurant restaurant;
+    private JButton ordersButton;
+    private JButton acceptButton;
+    private JButton rejectButton;
+    private JButton dispatchButton;
+    private JButton menuButton;
+    private JButton addItemButton;
+    private JButton couponButton;
     private JButton openCloseButton;
 
     public RestaurantDashboard(MainFrame frame, Restaurant restaurant) {
         super(frame, restaurant);
         this.restaurant = restaurant;
 
-        addButton("Ver pedidos", e -> showOrders(frame.orderRepository.findByRestaurant(restaurant), false));
-        addButton("Aceitar pedido", e -> accept());
-        addButton("Recusar pedido", e -> reject());
-        addButton("Pedido saiu pra entrega", e -> dispatch());
-        addButton("Ver cardapio", e -> showMenu());
-        addButton("Adicionar item no cardapio", e -> addItem());
-        addButton("Criar cupom", e -> createCoupon());
-        openCloseButton = addButton("", e -> openOrClose());
+        ordersButton = addButton("Ver pedidos");
+        acceptButton = addButton("Aceitar pedido");
+        rejectButton = addButton("Recusar pedido");
+        dispatchButton = addButton("Pedido saiu pra entrega");
+        menuButton = addButton("Ver cardapio");
+        addItemButton = addButton("Adicionar item no cardapio");
+        couponButton = addButton("Criar cupom");
+        openCloseButton = addButton(""); // o texto é definido em refresh()
 
         refresh();
+    }
+
+    @Override
+    protected void buttonClicked(Object button) {
+        if (button == ordersButton) {
+            showOrders(frame.orderRepository.findByRestaurant(restaurant), false);
+        } else if (button == acceptButton) {
+            accept();
+        } else if (button == rejectButton) {
+            reject();
+        } else if (button == dispatchButton) {
+            dispatch();
+        } else if (button == menuButton) {
+            showMenu();
+        } else if (button == addItemButton) {
+            addItem();
+        } else if (button == couponButton) {
+            createCoupon();
+        } else if (button == openCloseButton) {
+            openOrClose();
+        }
     }
 
     @Override

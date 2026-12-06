@@ -7,6 +7,8 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.swing.JButton;
+
 import rufood.exception.ValidationException;
 import rufood.model.menus.MenuItem;
 import rufood.model.menus.MenuSection;
@@ -19,23 +21,58 @@ import rufood.model.users.Restaurant;
 
 public class CustomerDashboard extends DashboardPanel {
     private Customer customer;
+    private JButton listButton;
+    private JButton searchNameButton;
+    private JButton searchTypeButton;
+    private JButton menuButton;
+    private JButton orderButton;
+    private JButton myOrdersButton;
+    private JButton rateRestaurantButton;
+    private JButton rateCourierButton;
+    private JButton tipButton;
+    private JButton creditButton;
 
     public CustomerDashboard(MainFrame frame, Customer customer) {
         super(frame, customer);
         this.customer = customer;
 
-        addButton("Ver restaurantes", e -> listAllRestaurants());
-        addButton("Buscar restaurante por nome", e -> searchByName());
-        addButton("Buscar por tipo de comida", e -> searchByFoodType());
-        addButton("Ver cardapio", e -> showMenu());
-        addButton("Fazer pedido", e -> placeOrder());
-        addButton("Meus pedidos", e -> showOrders(frame.orderRepository.findByCustomer(customer), true));
-        addButton("Avaliar restaurante", e -> rateRestaurant());
-        addButton("Avaliar motoboy", e -> rateCourier());
-        addButton("Dar gorjeta", e -> giveTip());
-        addButton("Adicionar saldo", e -> addCredit());
+        listButton = addButton("Ver restaurantes");
+        searchNameButton = addButton("Buscar restaurante por nome");
+        searchTypeButton = addButton("Buscar por tipo de comida");
+        menuButton = addButton("Ver cardapio");
+        orderButton = addButton("Fazer pedido");
+        myOrdersButton = addButton("Meus pedidos");
+        rateRestaurantButton = addButton("Avaliar restaurante");
+        rateCourierButton = addButton("Avaliar motoboy");
+        tipButton = addButton("Dar gorjeta");
+        creditButton = addButton("Adicionar saldo");
 
         refresh();
+    }
+
+    @Override
+    protected void buttonClicked(Object button) {
+        if (button == listButton) {
+            listAllRestaurants();
+        } else if (button == searchNameButton) {
+            searchByName();
+        } else if (button == searchTypeButton) {
+            searchByFoodType();
+        } else if (button == menuButton) {
+            showMenu();
+        } else if (button == orderButton) {
+            placeOrder();
+        } else if (button == myOrdersButton) {
+            showOrders(frame.orderRepository.findByCustomer(customer), true);
+        } else if (button == rateRestaurantButton) {
+            rateRestaurant();
+        } else if (button == rateCourierButton) {
+            rateCourier();
+        } else if (button == tipButton) {
+            giveTip();
+        } else if (button == creditButton) {
+            addCredit();
+        }
     }
 
     @Override
