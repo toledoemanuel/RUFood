@@ -17,20 +17,42 @@ import rufood.model.users.Courier;
 
 public class CourierDashboard extends DashboardPanel {
     private Courier courier;
+    private JButton availableOrdersButton;
+    private JButton takeButton;
+    private JButton myDeliveriesButton;
+    private JButton finishButton;
+    private JButton earningsButton;
     private JButton availableButton;
 
     public CourierDashboard(MainFrame frame, Courier courier) {
         super(frame, courier);
         this.courier = courier;
 
-        addButton("Ver pedidos disponiveis", e -> showAvailableOrders());
-        addButton("Pegar entrega", e -> takeDelivery());
-        addButton("Minhas entregas", e -> showOrders(frame.orderRepository.findByCourier(courier), false));
-        addButton("Finalizar entrega", e -> finishDelivery());
-        addButton("Ganhos de hoje", e -> showTodayEarnings());
-        availableButton = addButton("", e -> changeAvailability());
+        availableOrdersButton = addButton("Ver pedidos disponiveis");
+        takeButton = addButton("Pegar entrega");
+        myDeliveriesButton = addButton("Minhas entregas");
+        finishButton = addButton("Finalizar entrega");
+        earningsButton = addButton("Ganhos de hoje");
+        availableButton = addButton(""); // o texto é definido em refresh()
 
         refresh();
+    }
+
+    @Override
+    protected void buttonClicked(Object button) {
+        if (button == availableOrdersButton) {
+            showAvailableOrders();
+        } else if (button == takeButton) {
+            takeDelivery();
+        } else if (button == myDeliveriesButton) {
+            showOrders(frame.orderRepository.findByCourier(courier), false);
+        } else if (button == finishButton) {
+            finishDelivery();
+        } else if (button == earningsButton) {
+            showTodayEarnings();
+        } else if (button == availableButton) {
+            changeAvailability();
+        }
     }
 
     @Override

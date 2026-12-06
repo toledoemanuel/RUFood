@@ -7,6 +7,7 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
+import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.List;
 
@@ -23,17 +24,19 @@ import rufood.model.users.User;
 
 // parte comum das telas de cliente, restaurante e motoboy (todas estendem esta classe)
 // o nome e o botão de sair ficam no topo, os botões de cada tela ficam no meio
-public abstract class DashboardPanel extends JPanel {
+// implementa ActionListener: esta classe trata os cliques dos botões em actionPerformed
+public abstract class DashboardPanel extends JPanel implements ActionListener {
     protected MainFrame frame;
     protected JLabel infoLabel = new JLabel();
+    // GridLayout com 0 linhas = quantas linhas forem necessárias, sempre 2 colunas
     private JPanel buttonsPanel = new JPanel(new GridLayout(0, 2, 10, 10));
+    private JButton logoutButton = new JButton("Sair");
 
     public DashboardPanel(MainFrame frame, User user) {
         this.frame = frame;
         setLayout(new BorderLayout());
 
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        JButton logoutButton = new JButton("Sair");
         top.add(new JLabel("Ola, " + user.getName() + "!   "));
         top.add(infoLabel);
         top.add(logoutButton);
@@ -41,20 +44,34 @@ public abstract class DashboardPanel extends JPanel {
         add(top, BorderLayout.NORTH);
         add(buttonsPanel, BorderLayout.CENTER);
 
-        logoutButton.addActionListener(e -> logout());
+        logoutButton.addActionListener(this);
     }
 
     // cada tela atualiza o texto do topo do seu jeito (polimorfismo)
     public abstract void refresh();
+
+    // cada tela decide o que fazer com os próprios botões (polimorfismo)
+    protected abstract void buttonClicked(Object button);
+
+    // chamado quando qualquer botão da tela é clicado, getSource() diz qual foi
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        if (e.getSource() == logoutButton) {
+            logout();
+        } else {
+            buttonClicked(e.getSource());
+        }
+    }
 
     private void logout() {
         frame.authService.logout();
         frame.showLogin();
     }
 
-    protected JButton addButton(String text, ActionListener action) {
+    // cria um botão no meio da tela, os cliques vão para actionPerformed
+    protected JButton addButton(String text) {
         JButton button = new JButton(text);
-        button.addActionListener(action);
+        button.addActionListener(this);
         buttonsPanel.add(button);
         return button;
     }
