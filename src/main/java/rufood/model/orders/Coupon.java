@@ -4,6 +4,8 @@
 package rufood.model.orders;
 
 import rufood.exception.ValidationException;
+import java.time.LocalDate;
+
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -13,12 +15,27 @@ public abstract class Coupon implements Serializable {
     private String code;
     private BigDecimal minOrderValue;
     private boolean active;
+    private LocalDate expirationDate;
 
-
-    public Coupon(String code, BigDecimal minOrderValue, boolean active) throws ValidationException {
+    public Coupon(String code, BigDecimal minOrderValue, boolean active, LocalDate expirationDate) throws ValidationException {
         setCode(code);
         setMinOrderValue(minOrderValue);
         setActive(active);
+        setExpirationDate(expirationDate);
+    }
+    public LocalDate getExpirationDate() {
+        return expirationDate;
+    }
+
+    public void setExpirationDate(LocalDate expirationDate) throws ValidationException {
+        if (expirationDate == null) {
+            throw new ValidationException("A data de validade do cupom é obrigatória.");
+        }
+        this.expirationDate = expirationDate;
+    }
+
+    public boolean isValid(LocalDate date) {
+        return date != null && !date.isAfter(expirationDate);
     }
 
     public String getCode(){
