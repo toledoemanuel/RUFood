@@ -10,6 +10,7 @@ import java.util.List;
 
 import javax.swing.JButton;
 
+import rufood.exception.InvalidDeliveryCodeException;
 import rufood.exception.ValidationException;
 import rufood.model.orders.Order;
 import rufood.model.orders.OrderStatus;
@@ -82,7 +83,7 @@ public class CourierDashboard extends DashboardPanel {
         try {
             showOrders(frame.deliveryService.getAvailableOrders(courier), false);
         } catch (Exception ex) {
-            Dialogs.message(this, ex.getMessage());
+            Dialogs.showError(this, ex);
         }
     }
 
@@ -97,7 +98,7 @@ public class CourierDashboard extends DashboardPanel {
             frame.save();
             Dialogs.message(this, "Entrega e sua! Espere o restaurante liberar o pedido.");
         } catch (Exception ex) {
-            Dialogs.message(this, ex.getMessage());
+            Dialogs.showError(this, ex);
         }
     }
 
@@ -110,12 +111,21 @@ public class CourierDashboard extends DashboardPanel {
                 }
             }
             Order order = chooseOrder(outForDelivery, "Qual entrega voce terminou?");
-            String code = Dialogs.askText(this, "Codigo de entrega que o cliente informou:");
-            frame.deliveryService.finishDelivery(courier, order, code.trim());
+
+            // continua pedindo o código até estar certo ou o usuário cancelar
+            while (true) {
+                String code = Dialogs.askText(this, "Codigo de entrega que o cliente informou:");
+                try {
+                    frame.deliveryService.finishDelivery(courier, order, code.trim());
+                    break;
+                } catch (InvalidDeliveryCodeException ex) {
+                    Dialogs.message(this, ex.getMessage());
+                }
+            }
             frame.save();
             Dialogs.message(this, "Entrega finalizada!");
         } catch (Exception ex) {
-            Dialogs.message(this, ex.getMessage());
+            Dialogs.showError(this, ex);
         }
     }
 }
