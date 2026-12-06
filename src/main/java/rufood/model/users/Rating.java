@@ -23,7 +23,7 @@ public class Rating implements Serializable {
 
     private void setStars(int stars) throws ValidationException
     {
-        if (stars < 0 || stars > 5)
+        if (stars < 1 || stars > 5)
             throw new ValidationException("A avaliação deve ter entre 0 e 5 estrelas");
         this.stars = stars;
     }
