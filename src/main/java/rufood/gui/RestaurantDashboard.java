@@ -32,6 +32,8 @@ public class RestaurantDashboard extends DashboardPanel {
     private JButton removeItemButton;
     private JButton removeSectionButton;
     private JButton couponButton;
+    private JButton showCouponsButton;
+    private JButton removeCouponButton;
     private JButton openCloseButton;
 
     public RestaurantDashboard(MainFrame frame, Restaurant restaurant) {
@@ -49,6 +51,8 @@ public class RestaurantDashboard extends DashboardPanel {
         removeItemButton = addButton("Remover item do cardapio");
         removeSectionButton = addButton("Remover secao do cardapio");
         couponButton = addButton("Criar cupom");
+        showCouponsButton = addButton("Ver cupons");
+        removeCouponButton = addButton("Remover cupom");
         openCloseButton = addButton(""); // o texto é definido em refresh()
 
         refresh();
@@ -78,6 +82,10 @@ public class RestaurantDashboard extends DashboardPanel {
             removeSection();
         } else if (button == couponButton) {
             createCoupon();
+        } else if (button == showCouponsButton) {
+            showCoupons();
+        } else if (button == removeCouponButton) {
+            removeCoupon();
         } else if (button == openCloseButton) {
             openOrClose();
         }
@@ -344,6 +352,51 @@ public class RestaurantDashboard extends DashboardPanel {
             frame.userRepository.save(restaurant);
             frame.save();
             Dialogs.message(this, "Secao removida!");
+        } catch (Exception ex) {
+            Dialogs.showError(this, ex);
+        }
+    }
+
+    // texto de um cupom, ex: "PROMO10 - 10% de desconto - pedido minimo R$ 30"
+    private String couponText(Coupon coupon) {
+        String discount;
+        if (coupon instanceof PercentageCoupon) {
+            discount = ((PercentageCoupon) coupon).getPercentage() + "% de desconto";
+        } else {
+            discount = "R$ " + ((FixedAmountCoupon) coupon).getDiscountAmount() + " de desconto";
+        }
+        return coupon.getCode() + " - " + discount + " - pedido minimo R$ " + coupon.getMinOrderValue();
+    }
+
+    private void showCoupons() {
+        List<Coupon> coupons = restaurant.getCoupons();
+        if (coupons.isEmpty()) {
+            Dialogs.message(this, "Nenhum cupom criado.");
+            return;
+        }
+        String text = "";
+        for (Coupon coupon : coupons) {
+            text += couponText(coupon) + "\n";
+        }
+        Dialogs.message(this, text);
+    }
+
+    private void removeCoupon() {
+        try {
+            List<Coupon> coupons = restaurant.getCoupons();
+            if (coupons.isEmpty()) {
+                throw new ValidationException("Nenhum cupom criado.");
+            }
+            String[] options = new String[coupons.size()];
+            for (int i = 0; i < coupons.size(); i++) {
+                options[i] = couponText(coupons.get(i));
+            }
+            Coupon coupon = coupons.get(Dialogs.choose(this, "Qual cupom voce quer remover?", "Remover cupom", options));
+
+            restaurant.removeCoupon(coupon);
+            frame.userRepository.save(restaurant);
+            frame.save();
+            Dialogs.message(this, "Cupom removido!");
         } catch (Exception ex) {
             Dialogs.showError(this, ex);
         }
