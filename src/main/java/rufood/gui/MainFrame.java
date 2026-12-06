@@ -9,6 +9,7 @@ import javax.swing.JPanel;
 
 import rufood.exception.RUFoodException;
 import rufood.model.users.Customer;
+import rufood.model.users.Restaurant;
 import rufood.model.users.User;
 import rufood.persistence.OrderRepository;
 import rufood.persistence.UserRepository;
@@ -68,6 +69,10 @@ public class MainFrame extends JFrame {
     public void openUserScreen(User user) {
         if (user instanceof Customer) {
             showScreen(new CustomerDashboard(this, (Customer) user));
+            return;
+        }
+        if (user instanceof Restaurant) {
+            showScreen(new RestaurantDashboard(this, (Restaurant) user));
             return;
         }
         // TODO: abrir a tela de cada tipo de usuario
