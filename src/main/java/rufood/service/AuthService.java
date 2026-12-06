@@ -8,7 +8,6 @@ import java.util.Objects;
 import rufood.persistence.UserRepository;
 import rufood.exception.AuthenticationException;
 import rufood.exception.PersistenceException;
-import rufood.exception.ValidationException;
 import rufood.model.users.User;
 
 
@@ -16,7 +15,6 @@ public class AuthService
 {
     private final UserRepository userRepository;
     private User currentUser;
-    private String currentAccountEmail;
 
     public AuthService(UserRepository userRepository)
     {
@@ -35,14 +33,12 @@ public class AuthService
             throw new AuthenticationException("E-mail ou senha inválidos.");
 
         currentUser = found;
-        currentAccountEmail = found.getEmail();
         return currentUser;
     }
 
     public void logout()
     {
         currentUser = null;
-        currentAccountEmail = null;
     }
 
     public User getCurrentUser() { return currentUser; }
@@ -75,7 +71,6 @@ public class AuthService
         userRepository.persist();
 
         currentUser = user;
-        currentAccountEmail = user.getEmail();
     }
 
     public void deleteAccount(User user) throws AuthenticationException, PersistenceException 
