@@ -38,6 +38,7 @@ public class Restaurant extends User implements Rateable
 
         super(name, email, password, phone);
         setCnpj(cnpj);
+        setFoodType(foodType);
         setOpeningHours(openingHours);
         setMaxActiveOrders(maxActiveOrders);
         setAddress(address);
@@ -57,7 +58,7 @@ public class Restaurant extends User implements Rateable
         this.cnpj = cnpj;
     }
 
-    public FoodType getFoodTypes() {
+    public FoodType getFoodType() {
         return foodType;
     }
 

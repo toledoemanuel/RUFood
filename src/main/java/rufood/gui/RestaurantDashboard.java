@@ -157,7 +157,7 @@ public class RestaurantDashboard extends DashboardPanel {
                 }
             }
         } else if (option.equals("Tipo de comida")) {
-            restaurant.setFoodType(Dialogs.askRequiredText(this, "Novo tipo de comida:"));
+            restaurant.setFoodType(Dialogs.chooseFoodType(this, "Novo tipo de comida:"));
         } else if (option.equals("Horario de funcionamento")) {
             restaurant.setOpeningHours(Dialogs.askRequiredText(this, "Novo horario de funcionamento:"));
         } else if (option.equals("Maximo de pedidos")) {
