@@ -8,6 +8,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
 import rufood.exception.RUFoodException;
+import rufood.model.users.Customer;
 import rufood.model.users.User;
 import rufood.persistence.OrderRepository;
 import rufood.persistence.UserRepository;
@@ -65,6 +66,10 @@ public class MainFrame extends JFrame {
 
     // abre a tela certa de acordo com o tipo de usuário
     public void openUserScreen(User user) {
+        if (user instanceof Customer) {
+            showScreen(new CustomerDashboard(this, (Customer) user));
+            return;
+        }
         // TODO: abrir a tela de cada tipo de usuario
         JOptionPane.showMessageDialog(this, "Login feito! Tela de " + user.getName() + " ainda em construcao.");
     }
