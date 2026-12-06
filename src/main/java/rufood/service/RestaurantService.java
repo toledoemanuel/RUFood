@@ -63,9 +63,8 @@ public class RestaurantService {
         List<Restaurant> result = new ArrayList<>();
         for (Restaurant restaurant : allRestaurants) 
         {
-            if (restaurant.getFoodTypes() == foodType) {
-                    result.add(restaurant);
-                    break;
+            if (restaurant.getFoodType() == foodType) {
+                result.add(restaurant);
             }
         }
         return result;

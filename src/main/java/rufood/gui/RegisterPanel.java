@@ -17,6 +17,7 @@ import rufood.exception.ValidationException;
 import rufood.model.users.Address;
 import rufood.model.users.Courier;
 import rufood.model.users.Customer;
+import rufood.model.users.FoodType;
 import rufood.model.users.Restaurant;
 import rufood.model.users.User;
 
@@ -84,7 +85,7 @@ public class RegisterPanel extends JPanel implements ActionListener {
             String password = askNewPassword();
             String phone = askPhone();
             String cnpj = askCnpj();
-            String foodType = Dialogs.askRequiredText(this, "Tipo de comida (ex: pizza, japonesa):");
+            FoodType foodType = Dialogs.chooseFoodType(this, "Tipo de comida:");
             String hours = Dialogs.askRequiredText(this, "Horario de funcionamento (ex: 18h as 23h):");
             int maxOrders = Dialogs.askPositiveInt(this, "Maximo de pedidos ao mesmo tempo:");
             Address address = Dialogs.askAddress(this);

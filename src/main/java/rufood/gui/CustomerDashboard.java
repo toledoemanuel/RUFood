@@ -17,6 +17,7 @@ import rufood.model.orders.Order;
 import rufood.model.orders.OrderStatus;
 import rufood.model.users.Address;
 import rufood.model.users.Customer;
+import rufood.model.users.FoodType;
 import rufood.model.users.Restaurant;
 
 public class CustomerDashboard extends DashboardPanel {
@@ -139,7 +140,7 @@ public class CustomerDashboard extends DashboardPanel {
 
     private void searchByFoodType() {
         try {
-            String type = Dialogs.askText(this, "Tipo de comida:");
+            FoodType type = Dialogs.chooseFoodType(this, "Tipo de comida:");
             showRestaurants(frame.restaurantService.searchByFoodType(type));
         } catch (Exception ex) {
             Dialogs.showError(this, ex);

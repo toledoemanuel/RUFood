@@ -11,6 +11,7 @@ import javax.swing.JPasswordField;
 
 import rufood.exception.ValidationException;
 import rufood.model.users.Address;
+import rufood.model.users.FoodType;
 
 // todos os diálogos (JOptionPane) usados pelas telas ficam aqui, para as telas não repetirem esse código
 // regras dos métodos "ask":
@@ -173,6 +174,16 @@ public class Dialogs {
             }
         }
         return position;
+    }
+
+    // mostra a lista de tipos de comida e retorna o escolhido
+    public static FoodType chooseFoodType(Component parent, String question) throws CancelledException {
+        FoodType[] types = FoodType.values();
+        String[] options = new String[types.length];
+        for (int i = 0; i < types.length; i++) {
+            options[i] = types[i].getDisplayName();
+        }
+        return types[choose(parent, question, "Tipo de comida", options)];
     }
 
     // diálogo com um botão para cada opção, retorna a posição do botão clicado
