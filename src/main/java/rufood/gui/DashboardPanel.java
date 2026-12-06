@@ -9,6 +9,7 @@ import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.JButton;
@@ -27,24 +28,31 @@ import rufood.model.users.User;
 // implementa ActionListener: esta classe trata os cliques dos botões em actionPerformed
 public abstract class DashboardPanel extends JPanel implements ActionListener {
     protected MainFrame frame;
+    protected User user;
     protected JLabel infoLabel = new JLabel();
+    private JLabel helloLabel = new JLabel();
     // GridLayout com 0 linhas = quantas linhas forem necessárias, sempre 2 colunas
     private JPanel buttonsPanel = new JPanel(new GridLayout(0, 2, 10, 10));
     private JButton logoutButton = new JButton("Sair");
+    private JButton editAccountButton = new JButton("Alterar Cadastro");
 
     public DashboardPanel(MainFrame frame, User user) {
         this.frame = frame;
+        this.user = user;
         setLayout(new BorderLayout());
 
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        top.add(new JLabel("Ola, " + user.getName() + "!   "));
+        helloLabel.setText("Ola, " + user.getName() + "!   ");
+        top.add(helloLabel);
         top.add(infoLabel);
+        top.add(editAccountButton);
         top.add(logoutButton);
 
         add(top, BorderLayout.NORTH);
         add(buttonsPanel, BorderLayout.CENTER);
 
         logoutButton.addActionListener(this);
+        editAccountButton.addActionListener(this);
     }
 
     // cada tela atualiza o texto do topo do seu jeito (polimorfismo)
@@ -58,6 +66,8 @@ public abstract class DashboardPanel extends JPanel implements ActionListener {
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() == logoutButton) {
             logout();
+        } else if (e.getSource() == editAccountButton) {
+            editAccount();
         } else {
             buttonClicked(e.getSource());
         }
@@ -66,6 +76,104 @@ public abstract class DashboardPanel extends JPanel implements ActionListener {
     private void logout() {
         frame.authService.logout();
         frame.showLogin();
+    }
+
+    // ---------- editar conta ----------
+
+    // primeiro diálogo: uma lista com o que pode ser alterado
+    // segundo(s) diálogo(s): pede a nova informação
+    private void editAccount() {
+        try {
+            List<String> options = editOptions();
+            String[] array = options.toArray(new String[0]); // o diálogo precisa de um array
+            int position = Dialogs.choose(this, "O que voce quer alterar?", "Alterar Cadastro", array);
+
+            editField(options.get(position));
+
+            // updateAccount verifica o email e salva o arquivo
+            frame.authService.updateAccount(user);
+            helloLabel.setText("Ola, " + user.getName() + "!   ");
+            refresh();
+            Dialogs.message(this, "Cadastro atualizado!");
+        } catch (Exception ex) {
+            Dialogs.showError(this, ex);
+        }
+    }
+
+    // opções que todo usuário tem
+    // as telas sobrescrevem este método para adicionar as próprias opções (chamando super primeiro)
+    protected List<String> editOptions() {
+        List<String> options = new ArrayList<>();
+        options.add("Nome");
+        options.add("Email");
+        options.add("Telefone");
+        options.add("Senha");
+        return options;
+    }
+
+    // altera os campos que todo usuário tem
+    // as telas sobrescrevem este método para as próprias opções e chamam super para as outras
+    // cada campo continua perguntando até o setter aceitar o valor (ou o usuário cancelar)
+    protected void editField(String option) throws Exception {
+        if (option.equals("Nome")) {
+            while (true) {
+                String name = Dialogs.askText(this, "Novo nome:", user.getName());
+                try {
+                    user.setName(name);
+                    return;
+                } catch (ValidationException ex) {
+                    Dialogs.message(this, ex.getMessage());
+                }
+            }
+        } else if (option.equals("Email")) {
+            while (true) {
+                String email = Dialogs.askText(this, "Novo email:", user.getEmail()).trim();
+                User other = frame.userRepository.findByEmail(email);
+                if (other != null && !other.getId().equals(user.getId())) {
+                    Dialogs.message(this, "Ja existe uma conta com esse email.");
+                } else {
+                    try {
+                        user.setEmail(email);
+                        return;
+                    } catch (ValidationException ex) {
+                        Dialogs.message(this, ex.getMessage());
+                    }
+                }
+            }
+        } else if (option.equals("Telefone")) {
+            while (true) {
+                String phone = Dialogs.askText(this, "Novo telefone:", user.getPhone());
+                try {
+                    user.setPhone(phone);
+                    return;
+                } catch (ValidationException ex) {
+                    Dialogs.message(this, ex.getMessage());
+                }
+            }
+        } else if (option.equals("Senha")) {
+            changePassword();
+        }
+    }
+
+    private void changePassword() throws CancelledException {
+        // primeiro confirma a senha atual
+        while (true) {
+            String current = Dialogs.askPassword(this, "Senha atual");
+            if (user.authenticate(user.getEmail(), current)) {
+                break;
+            }
+            Dialogs.message(this, "Senha atual incorreta.");
+        }
+        // depois pede a nova
+        while (true) {
+            String newPassword = Dialogs.askPassword(this, "Nova senha");
+            try {
+                user.changePassword(newPassword);
+                return;
+            } catch (ValidationException ex) {
+                Dialogs.message(this, ex.getMessage());
+            }
+        }
     }
 
     // cria um botão no meio da tela, os cliques vão para actionPerformed
