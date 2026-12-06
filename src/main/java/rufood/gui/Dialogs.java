@@ -9,6 +9,9 @@ import java.math.BigDecimal;
 import javax.swing.JOptionPane;
 import javax.swing.JPasswordField;
 
+import rufood.exception.ValidationException;
+import rufood.model.users.Address;
+
 // todos os diálogos (JOptionPane) usados pelas telas ficam aqui, para as telas não repetirem esse código
 // regras dos métodos "ask":
 //  - se o usuário digitar algo inválido, o erro é mostrado e a mesma pergunta é feita de novo
@@ -61,8 +64,13 @@ public class Dialogs {
     }
 
     public static String askPassword(Component parent) throws CancelledException {
+        return askPassword(parent, "Senha");
+    }
+
+    // o título aparece no topo do diálogo (ex: "Senha atual", "Nova senha")
+    public static String askPassword(Component parent, String title) throws CancelledException {
         JPasswordField passwordField = new JPasswordField();
-        int answer = JOptionPane.showConfirmDialog(parent, passwordField, "Senha", JOptionPane.OK_CANCEL_OPTION);
+        int answer = JOptionPane.showConfirmDialog(parent, passwordField, title, JOptionPane.OK_CANCEL_OPTION);
         if (answer != JOptionPane.OK_OPTION) {
             throw new CancelledException();
         }
@@ -136,6 +144,17 @@ public class Dialogs {
             }
             message(parent, "O valor deve ser maior que zero.");
         }
+    }
+
+    // ---------- endereço ----------
+
+    public static Address askAddress(Component parent) throws CancelledException, ValidationException {
+        String street = askRequiredText(parent, "Rua:");
+        String number = askRequiredText(parent, "Numero:");
+        String district = askRequiredText(parent, "Bairro:");
+        int x = askInt(parent, "Coordenada X do endereco:");
+        int y = askInt(parent, "Coordenada Y do endereco:");
+        return new Address(street, number, district, x, y);
     }
 
     // ---------- listas ----------
