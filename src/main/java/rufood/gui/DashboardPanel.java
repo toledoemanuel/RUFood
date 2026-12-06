@@ -20,7 +20,10 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 
 import rufood.exception.ValidationException;
+import rufood.model.menus.MenuItem;
+import rufood.model.menus.MenuSection;
 import rufood.model.orders.Order;
+import rufood.model.users.Restaurant;
 import rufood.model.users.User;
 
 // parte comum das telas de cliente, restaurante e motoboy (todas estendem esta classe)
@@ -182,6 +185,34 @@ public abstract class DashboardPanel extends JPanel implements ActionListener {
         button.addActionListener(this);
         buttonsPanel.add(button);
         return button;
+    }
+
+    // texto do cardápio, usado pelas telas de cliente e restaurante
+    // os pratos do dia (Menu.getDailySpecials) ganham uma estrela
+    protected String menuText(Restaurant restaurant) {
+        List<MenuItem> dailySpecials = restaurant.getMenu().getDailySpecials();
+        String text = "Cardapio de " + restaurant.getName() + "\n\n";
+
+        for (MenuSection section : restaurant.getMenu().getSections()) {
+            text += "== " + section.getName() + " ==\n";
+            for (MenuItem item : section.getItems()) {
+                if (dailySpecials.contains(item)) {
+                    text += "\u2605 "; // estrela
+                }
+                text += item.getName() + " - R$ " + item.getPrice();
+                if (!item.isAvailable()) {
+                    text += " (indisponivel)";
+                }
+                text += "\n";
+            }
+        }
+
+        if (restaurant.getMenu().getSections().isEmpty()) {
+            text += "O cardapio esta vazio.";
+        } else {
+            text += "\n\u2605 = prato do dia";
+        }
+        return text;
     }
 
     // mostra os pedidos em uma tabela dentro de um diálogo
