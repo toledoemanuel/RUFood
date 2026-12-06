@@ -10,6 +10,7 @@ import rufood.model.menus.MenuSection;
 import rufood.model.orders.Coupon;
 import rufood.model.orders.Order;
 import rufood.model.users.Customer;
+import rufood.model.users.FoodType;
 import rufood.model.users.Rating;
 import rufood.model.users.Restaurant;
 import rufood.persistence.OrderRepository;
@@ -50,21 +51,21 @@ public class RestaurantService {
         return result;
     }
 
-    public List<Restaurant> searchByFoodType(String foodType) {
+    public List<Restaurant> searchByFoodType(FoodType foodType) {
         // lê todos os usuários, filtra os que sao Restaurant e adiciona nessa lista
         List<Restaurant> allRestaurants = userRepository.findRestaurants();
 
-        // se a busca for nula ou só espaços em branco, retorna todos os restaurantes
-        if (foodType == null || foodType.isBlank()) {
+        // se nenhum tipo for informado, retorna todos os restaurantes
+        if (foodType == null) {
             return allRestaurants;
         }
 
-        String query = foodType.trim().toLowerCase();
         List<Restaurant> result = new ArrayList<>();
-        for (Restaurant restaurant : allRestaurants) {
-            // evita NullPointerException e verifica se o tipo de comida contém o trecho pesquisado (não precisa escrever o nome da comida toda)
-            if (restaurant.getFoodType() != null && restaurant.getFoodType().toLowerCase().contains(query)) {
-                result.add(restaurant);
+        for (Restaurant restaurant : allRestaurants) 
+        {
+            if (restaurant.getFoodTypes() == foodType) {
+                    result.add(restaurant);
+                    break;
             }
         }
         return result;
