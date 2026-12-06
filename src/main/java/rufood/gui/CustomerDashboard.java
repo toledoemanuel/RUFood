@@ -89,7 +89,10 @@ public class CustomerDashboard extends DashboardPanel {
         List<String> options = super.editOptions();
         options.add("CPF");
         options.add("Adicionar endereco");
-        options.add("Remover endereco");
+        // o cliente precisa manter pelo menos um endereço, então esta opção só aparece quando há dois ou mais
+        if (customer.getAddresses().size() > 1) {
+            options.add("Remover endereco");
+        }
         return options;
     }
 
@@ -108,9 +111,6 @@ public class CustomerDashboard extends DashboardPanel {
         } else if (option.equals("Adicionar endereco")) {
             customer.addAddress(Dialogs.askAddress(this));
         } else if (option.equals("Remover endereco")) {
-            if (customer.getAddresses().size() <= 1) {
-                throw new ValidationException("Voce precisa ter pelo menos um endereco.");
-            }
             Address address = chooseAddress("Qual endereco remover?");
             customer.removeAddress(address);
         } else {
