@@ -15,8 +15,13 @@ import java.util.ArrayList;
 public abstract class FileRepository <T extends Identifiable> implements Repository<T>
 {
     protected Map<String, T> data = new HashMap<>();
+
+    // registra o nome dependendo da classe (Courier, Customer, Restaurant)
     private final String key = getClass().getSimpleName();
     private static final String FILE_PATH = "rufood.data";
+    
+    // "?" é porque não guarda apenas um tipo específico de informação (wildcard, que funciona como uma espécie de generics)
+    // é utilizado pois o shared armazena tanto os users quanto os orders
     private static final Map<String, Map<String, ?>> shared = new HashMap<>();
 
     public FileRepository()
@@ -27,6 +32,7 @@ public abstract class FileRepository <T extends Identifiable> implements Reposit
     @Override
     public List<T> findAll() 
     {
+        // retorna apenas os valores de data (chave:valor) em formato de List
         return new ArrayList<>(data.values());
     }
 
