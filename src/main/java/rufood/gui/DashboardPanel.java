@@ -17,10 +17,11 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 
+import rufood.exception.ValidationException;
 import rufood.model.orders.Order;
 import rufood.model.users.User;
 
-// parte em comum das telas de cliente, restaurante e motoboy
+// parte comum das telas de cliente, restaurante e motoboy (todas estendem esta classe)
 // o nome e o botão de sair ficam no topo, os botões de cada tela ficam no meio
 public abstract class DashboardPanel extends JPanel {
     protected MainFrame frame;
@@ -32,17 +33,23 @@ public abstract class DashboardPanel extends JPanel {
         setLayout(new BorderLayout());
 
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton logoutButton = new JButton("Sair");
         top.add(new JLabel("Ola, " + user.getName() + "!   "));
         top.add(infoLabel);
-        JButton logoutButton = new JButton("Sair");
         top.add(logoutButton);
+
         add(top, BorderLayout.NORTH);
         add(buttonsPanel, BorderLayout.CENTER);
 
-        logoutButton.addActionListener(e -> {
-            frame.authService.logout();
-            frame.showLogin();
-        });
+        logoutButton.addActionListener(e -> logout());
+    }
+
+    // cada tela atualiza o texto do topo do seu jeito (polimorfismo)
+    public abstract void refresh();
+
+    private void logout() {
+        frame.authService.logout();
+        frame.showLogin();
     }
 
     protected JButton addButton(String text, ActionListener action) {
@@ -55,21 +62,21 @@ public abstract class DashboardPanel extends JPanel {
     // mostra os pedidos em uma tabela dentro de um diálogo
     protected void showOrders(List<Order> orders, boolean showCode) {
         if (orders.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Nenhum pedido.");
+            Dialogs.message(this, "Nenhum pedido.");
             return;
         }
         OrderTableModel model = new OrderTableModel(showCode);
         model.setOrders(orders);
+
         JScrollPane scroll = new JScrollPane(new JTable(model));
         scroll.setPreferredSize(new Dimension(650, 250));
         JOptionPane.showMessageDialog(this, scroll, "Pedidos", JOptionPane.PLAIN_MESSAGE);
     }
 
     // abre um diálogo para o usuário escolher um pedido da lista
-    protected Order chooseOrder(List<Order> orders, String title) {
+    protected Order chooseOrder(List<Order> orders, String question) throws ValidationException {
         if (orders.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Nenhum pedido pra escolher.");
-            return null;
+            throw new ValidationException("Nenhum pedido pra escolher.");
         }
         String[] options = new String[orders.size()];
         for (int i = 0; i < orders.size(); i++) {
@@ -77,14 +84,7 @@ public abstract class DashboardPanel extends JPanel {
             options[i] = (i + 1) + ") " + o.getRestaurant().getName() + " / " + o.getCustomer().getName()
                     + " - " + o.getStatus() + " - R$ " + o.calculateTotal();
         }
-        String chosen = (String) JOptionPane.showInputDialog(this, title, "Escolha o pedido",
-                JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
-        if (chosen == null) return null;
-        for (int i = 0; i < options.length; i++) {
-            if (options[i].equals(chosen)) return orders.get(i);
-        }
-        return null;
+        int position = Dialogs.choose(this, question, "Escolha o pedido", options);
+        return orders.get(position);
     }
-
-    public abstract void refresh();
 }

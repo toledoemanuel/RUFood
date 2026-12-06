@@ -7,8 +7,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.swing.JOptionPane;
-
+import rufood.exception.ValidationException;
 import rufood.model.menus.MenuItem;
 import rufood.model.menus.MenuSection;
 import rufood.model.orders.Coupon;
@@ -25,20 +24,14 @@ public class CustomerDashboard extends DashboardPanel {
         super(frame, customer);
         this.customer = customer;
 
-        addButton("Ver restaurantes", e -> listRestaurants(frame.restaurantService.searchByName("")));
-        addButton("Buscar restaurante por nome", e -> {
-            String name = JOptionPane.showInputDialog(this, "Nome do restaurante:");
-            if (name != null) listRestaurants(frame.restaurantService.searchByName(name));
-        });
-        addButton("Buscar por tipo de comida", e -> {
-            String type = JOptionPane.showInputDialog(this, "Tipo de comida:");
-            if (type != null) listRestaurants(frame.restaurantService.searchByFoodType(type));
-        });
+        addButton("Ver restaurantes", e -> listAllRestaurants());
+        addButton("Buscar restaurante por nome", e -> searchByName());
+        addButton("Buscar por tipo de comida", e -> searchByFoodType());
         addButton("Ver cardapio", e -> showMenu());
         addButton("Fazer pedido", e -> placeOrder());
         addButton("Meus pedidos", e -> showOrders(frame.orderRepository.findByCustomer(customer), true));
-        addButton("Avaliar restaurante", e -> rate(true));
-        addButton("Avaliar motoboy", e -> rate(false));
+        addButton("Avaliar restaurante", e -> rateRestaurant());
+        addButton("Avaliar motoboy", e -> rateCourier());
         addButton("Dar gorjeta", e -> giveTip());
         addButton("Adicionar saldo", e -> addCredit());
 
@@ -50,189 +43,223 @@ public class CustomerDashboard extends DashboardPanel {
         infoLabel.setText("Saldo: R$ " + customer.getBalance());
     }
 
-    private void listRestaurants(List<Restaurant> restaurants) {
+    // ---------- restaurantes ----------
+
+    private void listAllRestaurants() {
+        showRestaurants(frame.restaurantService.searchByName(""));
+    }
+
+    private void searchByName() {
+        try {
+            String name = Dialogs.askText(this, "Nome do restaurante:");
+            showRestaurants(frame.restaurantService.searchByName(name));
+        } catch (Exception ex) {
+            Dialogs.message(this, ex.getMessage());
+        }
+    }
+
+    private void searchByFoodType() {
+        try {
+            String type = Dialogs.askText(this, "Tipo de comida:");
+            showRestaurants(frame.restaurantService.searchByFoodType(type));
+        } catch (Exception ex) {
+            Dialogs.message(this, ex.getMessage());
+        }
+    }
+
+    private void showRestaurants(List<Restaurant> restaurants) {
         if (restaurants.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Nenhum restaurante encontrado.");
+            Dialogs.message(this, "Nenhum restaurante encontrado.");
             return;
         }
         String text = "";
         for (Restaurant r : restaurants) {
-            String open = r.isOpen() ? "aberto" : "fechado";
+            String open;
+            if (r.isOpen()) {
+                open = "aberto";
+            } else {
+                open = "fechado";
+            }
             text += r.getName() + " - " + r.getFoodType() + " - " + open + " - nota " + r.getAverageRating() + "\n";
         }
-        JOptionPane.showMessageDialog(this, text);
+        Dialogs.message(this, text);
     }
 
-    private Restaurant chooseRestaurant() {
+    private Restaurant chooseRestaurant() throws ValidationException {
         List<Restaurant> restaurants = frame.restaurantService.searchByName("");
         if (restaurants.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Nenhum restaurante cadastrado.");
-            return null;
+            throw new ValidationException("Nenhum restaurante cadastrado.");
         }
         String[] names = new String[restaurants.size()];
         for (int i = 0; i < restaurants.size(); i++) {
             names[i] = restaurants.get(i).getName();
         }
-        String chosen = (String) JOptionPane.showInputDialog(this, "Escolha o restaurante:", "Restaurantes",
-                JOptionPane.QUESTION_MESSAGE, null, names, names[0]);
-        if (chosen == null) return null;
-        for (int i = 0; i < names.length; i++) {
-            if (names[i].equals(chosen)) return restaurants.get(i);
-        }
-        return null;
+        int position = Dialogs.choose(this, "Escolha o restaurante:", "Restaurantes", names);
+        return restaurants.get(position);
     }
 
     private void showMenu() {
-        Restaurant r = chooseRestaurant();
-        if (r == null) return;
-
-        String text = "Cardapio de " + r.getName() + "\n\n";
-        for (MenuSection section : r.getMenu().getSections()) {
-            text += "== " + section.getName() + " ==\n";
-            for (MenuItem item : section.getItems()) {
-                text += item.getName() + " - R$ " + item.getPrice();
-                if (item.isDailySpecial()) text += " (prato do dia!)";
-                if (!item.isAvailable()) text += " (indisponivel)";
-                text += "\n";
+        try {
+            Restaurant r = chooseRestaurant();
+            String text = "Cardapio de " + r.getName() + "\n\n";
+            for (MenuSection section : r.getMenu().getSections()) {
+                text += "== " + section.getName() + " ==\n";
+                for (MenuItem item : section.getItems()) {
+                    text += item.getName() + " - R$ " + item.getPrice();
+                    if (item.isDailySpecial()) {
+                        text += " (prato do dia!)";
+                    }
+                    if (!item.isAvailable()) {
+                        text += " (indisponivel)";
+                    }
+                    text += "\n";
+                }
             }
+            Dialogs.message(this, text);
+        } catch (Exception ex) {
+            Dialogs.message(this, ex.getMessage());
         }
-        JOptionPane.showMessageDialog(this, text);
     }
 
+    // ---------- pedido ----------
+
     private void placeOrder() {
-        Restaurant r = chooseRestaurant();
-        if (r == null) return;
-
-        if (!frame.restaurantService.isAcceptingOrders(r)) {
-            JOptionPane.showMessageDialog(this, "Esse restaurante nao esta aceitando pedidos agora.");
-            return;
-        }
-
-        List<MenuItem> items = r.getMenu().getAvailableItems();
-        if (items.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Esse restaurante nao tem itens disponiveis.");
-            return;
-        }
-
         try {
-            Object[] addresses = customer.getAddresses().toArray();
-            Address address = (Address) JOptionPane.showInputDialog(this, "Endereco de entrega:", "Pedido",
-                    JOptionPane.QUESTION_MESSAGE, null, addresses, addresses[0]);
-            if (address == null) return;
+            Restaurant r = chooseRestaurant();
+            if (!frame.restaurantService.isAcceptingOrders(r)) {
+                throw new ValidationException("Esse restaurante nao esta aceitando pedidos agora.");
+            }
+            List<MenuItem> items = r.getMenu().getAvailableItems();
+            if (items.isEmpty()) {
+                throw new ValidationException("Esse restaurante nao tem itens disponiveis.");
+            }
 
+            Address address = chooseAddress();
+
+            // o pedido é criado com o primeiro item, os outros são adicionados depois
             MenuItem item = chooseItem(items);
-            if (item == null) return;
-            int quantity = Integer.parseInt(JOptionPane.showInputDialog(this, "Quantidade:", "1"));
+            int quantity = Dialogs.askInt(this, "Quantidade:", "1");
             Order order = new Order(customer, r, address, item, quantity);
 
-            while (JOptionPane.showConfirmDialog(this, "Quer adicionar mais um item?", "Pedido",
-                    JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+            while (Dialogs.confirm(this, "Quer adicionar mais um item?", "Pedido")) {
                 item = chooseItem(items);
-                if (item == null) break;
-                quantity = Integer.parseInt(JOptionPane.showInputDialog(this, "Quantidade:", "1"));
+                quantity = Dialogs.askInt(this, "Quantidade:", "1");
                 order.addItem(item, quantity);
             }
 
-            String code = JOptionPane.showInputDialog(this, "Codigo do cupom (deixe vazio se nao tiver):");
-            if (code != null && !code.isBlank()) {
-                Coupon coupon = r.findCoupon(code);
-                if (coupon == null) {
-                    JOptionPane.showMessageDialog(this, "Cupom nao encontrado, o pedido vai sem cupom.");
-                } else {
-                    order.applyCoupon(coupon);
-                }
-            }
+            applyCoupon(order, r);
 
             String summary = "Subtotal: R$ " + order.getSubtotal()
                     + "\nFrete: R$ " + order.getDeliveryFee()
                     + "\nDesconto: R$ " + order.getDiscount()
                     + "\nTotal: R$ " + order.calculateTotal()
                     + "\n\nConfirmar pedido?";
-            if (JOptionPane.showConfirmDialog(this, summary, "Pedido", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
+            if (!Dialogs.confirm(this, summary, "Pedido")) {
+                return;
+            }
 
             frame.orderService.placeOrder(order);
             frame.save();
-            JOptionPane.showMessageDialog(this, "Pedido feito! Seu codigo de entrega e " + order.getDeliveryCode());
+            Dialogs.message(this, "Pedido feito! Seu codigo de entrega e " + order.getDeliveryCode());
             refresh();
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Quantidade invalida.");
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
+            Dialogs.message(this, ex.getMessage());
         }
     }
 
-    private MenuItem chooseItem(List<MenuItem> items) {
-        String[] names = new String[items.size()];
-        for (int i = 0; i < items.size(); i++) {
-            names[i] = items.get(i).getName() + " - R$ " + items.get(i).getPrice();
+    private Address chooseAddress() throws ValidationException {
+        List<Address> addresses = customer.getAddresses();
+        String[] options = new String[addresses.size()];
+        for (int i = 0; i < addresses.size(); i++) {
+            options[i] = addresses.get(i).toString();
         }
-        String chosen = (String) JOptionPane.showInputDialog(this, "Escolha o item:", "Pedido",
-                JOptionPane.QUESTION_MESSAGE, null, names, names[0]);
-        if (chosen == null) return null;
-        for (int i = 0; i < names.length; i++) {
-            if (names[i].equals(chosen)) return items.get(i);
-        }
-        return null;
+        int position = Dialogs.choose(this, "Endereco de entrega:", "Pedido", options);
+        return addresses.get(position);
     }
+
+    private MenuItem chooseItem(List<MenuItem> items) throws ValidationException {
+        String[] options = new String[items.size()];
+        for (int i = 0; i < items.size(); i++) {
+            options[i] = items.get(i).getName() + " - R$ " + items.get(i).getPrice();
+        }
+        int position = Dialogs.choose(this, "Escolha o item:", "Pedido", options);
+        return items.get(position);
+    }
+
+    private void applyCoupon(Order order, Restaurant r) throws Exception {
+        String code = Dialogs.askText(this, "Codigo do cupom (deixe vazio se nao tiver):");
+        if (code.isBlank()) {
+            return;
+        }
+        Coupon coupon = r.findCoupon(code);
+        if (coupon == null) {
+            Dialogs.message(this, "Cupom nao encontrado, o pedido vai sem cupom.");
+        } else {
+            order.applyCoupon(coupon);
+        }
+    }
+
+    // ---------- depois da entrega ----------
 
     // só é possível avaliar e dar gorjeta em pedidos entregues
     private List<Order> deliveredOrders() {
         List<Order> delivered = new ArrayList<>();
         for (Order o : frame.orderRepository.findByCustomer(customer)) {
-            if (o.getStatus() == OrderStatus.DELIVERED) delivered.add(o);
+            if (o.getStatus() == OrderStatus.DELIVERED) {
+                delivered.add(o);
+            }
         }
         return delivered;
     }
 
-    private void rate(boolean restaurant) {
-        Order order = chooseOrder(deliveredOrders(), "Qual pedido voce quer avaliar?");
-        if (order == null) return;
-
+    private void rateRestaurant() {
         try {
-            int stars = Integer.parseInt(JOptionPane.showInputDialog(this, "Quantas estrelas (1 a 5)?"));
-            String comment = JOptionPane.showInputDialog(this, "Comentario:");
-            if (restaurant) {
-                frame.restaurantService.rateRestaurant(customer, order, stars, comment);
-            } else {
-                frame.deliveryService.rateCourier(customer, order, stars, comment);
-            }
+            Order order = chooseOrder(deliveredOrders(), "Qual pedido voce quer avaliar?");
+            int stars = Dialogs.askInt(this, "Quantas estrelas (1 a 5)?");
+            String comment = Dialogs.askText(this, "Comentario:");
+            frame.restaurantService.rateRestaurant(customer, order, stars, comment);
             frame.save();
-            JOptionPane.showMessageDialog(this, "Obrigado pela avaliacao!");
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Numero invalido.");
+            Dialogs.message(this, "Obrigado pela avaliacao!");
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
+            Dialogs.message(this, ex.getMessage());
+        }
+    }
+
+    private void rateCourier() {
+        try {
+            Order order = chooseOrder(deliveredOrders(), "Qual pedido voce quer avaliar?");
+            int stars = Dialogs.askInt(this, "Quantas estrelas (1 a 5)?");
+            String comment = Dialogs.askText(this, "Comentario:");
+            frame.deliveryService.rateCourier(customer, order, stars, comment);
+            frame.save();
+            Dialogs.message(this, "Obrigado pela avaliacao!");
+        } catch (Exception ex) {
+            Dialogs.message(this, ex.getMessage());
         }
     }
 
     private void giveTip() {
-        Order order = chooseOrder(deliveredOrders(), "Pra qual pedido e a gorjeta?");
-        if (order == null) return;
-
         try {
-            BigDecimal amount = new BigDecimal(JOptionPane.showInputDialog(this, "Valor da gorjeta (R$):"));
+            Order order = chooseOrder(deliveredOrders(), "Pra qual pedido e a gorjeta?");
+            BigDecimal amount = Dialogs.askMoney(this, "Valor da gorjeta (R$):");
             frame.deliveryService.giveTip(customer, order, amount);
             frame.save();
-            JOptionPane.showMessageDialog(this, "Gorjeta enviada!");
+            Dialogs.message(this, "Gorjeta enviada!");
             refresh();
-        } catch (NumberFormatException | NullPointerException ex) {
-            JOptionPane.showMessageDialog(this, "Valor invalido.");
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
+            Dialogs.message(this, ex.getMessage());
         }
     }
 
     private void addCredit() {
         try {
-            BigDecimal amount = new BigDecimal(JOptionPane.showInputDialog(this, "Quanto quer adicionar (R$)?"));
+            BigDecimal amount = Dialogs.askMoney(this, "Quanto quer adicionar (R$)?");
             customer.addCredit(amount);
             frame.userRepository.save(customer);
             frame.save();
             refresh();
-        } catch (NumberFormatException | NullPointerException ex) {
-            JOptionPane.showMessageDialog(this, "Valor invalido.");
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
+            Dialogs.message(this, ex.getMessage());
         }
     }
 }
