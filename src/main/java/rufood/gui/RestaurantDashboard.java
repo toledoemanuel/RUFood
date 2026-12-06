@@ -28,6 +28,8 @@ public class RestaurantDashboard extends DashboardPanel {
     private JButton dispatchButton;
     private JButton menuButton;
     private JButton addItemButton;
+    private JButton editItemButton;
+    private JButton removeItemButton;
     private JButton couponButton;
     private JButton openCloseButton;
 
@@ -42,6 +44,8 @@ public class RestaurantDashboard extends DashboardPanel {
         dispatchButton = addButton("Pedido saiu pra entrega");
         menuButton = addButton("Ver cardapio");
         addItemButton = addButton("Adicionar item no cardapio");
+        editItemButton = addButton("Editar item do cardapio");
+        removeItemButton = addButton("Remover item do cardapio");
         couponButton = addButton("Criar cupom");
         openCloseButton = addButton(""); // o texto é definido em refresh()
 
@@ -64,6 +68,10 @@ public class RestaurantDashboard extends DashboardPanel {
             showMenu();
         } else if (button == addItemButton) {
             addItem();
+        } else if (button == editItemButton) {
+            editItem();
+        } else if (button == removeItemButton) {
+            removeItem();
         } else if (button == couponButton) {
             createCoupon();
         } else if (button == openCloseButton) {
@@ -237,6 +245,78 @@ public class RestaurantDashboard extends DashboardPanel {
                 return percentage;
             }
             Dialogs.message(this, "A porcentagem nao pode passar de 100.");
+        }
+    }
+
+    // mostra todos os itens do cardápio e retorna o escolhido
+    // o diálogo devolve a posição, usamos ela para pegar o id e Menu.findItem acha o item pelo id
+    private MenuItem chooseMenuItem(String question) throws ValidationException, CancelledException {
+        List<String> ids = new ArrayList<>();
+        List<String> options = new ArrayList<>();
+        for (MenuSection section : restaurant.getMenu().getSections()) {
+            for (MenuItem item : section.getItems()) {
+                ids.add(item.getId());
+                options.add(section.getName() + " - " + item.getName() + " - R$ " + item.getPrice());
+            }
+        }
+        if (ids.isEmpty()) {
+            throw new ValidationException("O cardapio esta vazio.");
+        }
+        int position = Dialogs.choose(this, question, "Cardapio", options.toArray(new String[0]));
+        return restaurant.getMenu().findItem(ids.get(position));
+    }
+
+    // primeiro uma lista com o que alterar, depois o diálogo com o novo valor
+    private void editItem() {
+        try {
+            MenuItem item = chooseMenuItem("Qual item voce quer editar?");
+
+            String[] fields = { "Nome", "Descricao", "Preco", "Disponibilidade", "Prato do dia" };
+            String field = fields[Dialogs.choose(this, "O que voce quer alterar?", "Editar item", fields)];
+
+            if (field.equals("Nome")) {
+                while (true) {
+                    String name = Dialogs.askText(this, "Novo nome:", item.getName());
+                    try {
+                        item.setName(name);
+                        break;
+                    } catch (ValidationException ex) {
+                        Dialogs.message(this, ex.getMessage());
+                    }
+                }
+            } else if (field.equals("Descricao")) {
+                item.setDescription(Dialogs.askText(this, "Nova descricao:", item.getDescription()));
+            } else if (field.equals("Preco")) {
+                item.setPrice(Dialogs.askPositiveMoney(this, "Novo preco (R$):"));
+            } else if (field.equals("Disponibilidade")) {
+                String[] options = { "Disponivel", "Indisponivel" };
+                int chosen = Dialogs.chooseButton(this, "O item esta disponivel?", "Editar item", options);
+                item.setAvailable(chosen == 0);
+            } else if (field.equals("Prato do dia")) {
+                String[] options = { "Sim", "Nao" };
+                int chosen = Dialogs.chooseButton(this, "E prato do dia?", "Editar item", options);
+                item.setDailySpecial(chosen == 0);
+            }
+
+            frame.restaurantService.updateMenuItem(restaurant, item);
+            frame.save();
+            Dialogs.message(this, "Item atualizado!");
+        } catch (Exception ex) {
+            Dialogs.showError(this, ex);
+        }
+    }
+
+    private void removeItem() {
+        try {
+            MenuItem item = chooseMenuItem("Qual item voce quer remover?");
+            if (!Dialogs.confirm(this, "Remover " + item.getName() + " do cardapio?", "Remover item")) {
+                return;
+            }
+            frame.restaurantService.removeMenuItem(restaurant, item);
+            frame.save();
+            Dialogs.message(this, "Item removido!");
+        } catch (Exception ex) {
+            Dialogs.showError(this, ex);
         }
     }
 
