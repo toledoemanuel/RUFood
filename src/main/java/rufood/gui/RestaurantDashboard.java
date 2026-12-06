@@ -8,8 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.JButton;
-import javax.swing.JOptionPane;
 
+import rufood.exception.ValidationException;
 import rufood.model.menus.MenuItem;
 import rufood.model.menus.MenuSection;
 import rufood.model.orders.Coupon;
@@ -104,7 +104,7 @@ public class RestaurantDashboard extends DashboardPanel {
             frame.save();
             Dialogs.message(this, "Pedido aceito!");
         } catch (Exception ex) {
-            Dialogs.message(this, ex.getMessage());
+            Dialogs.showError(this, ex);
         }
     }
 
@@ -115,7 +115,7 @@ public class RestaurantDashboard extends DashboardPanel {
             frame.save();
             Dialogs.message(this, "Pedido recusado, o cliente recebeu o dinheiro de volta.");
         } catch (Exception ex) {
-            Dialogs.message(this, ex.getMessage());
+            Dialogs.showError(this, ex);
         }
     }
 
@@ -126,7 +126,7 @@ public class RestaurantDashboard extends DashboardPanel {
             frame.save();
             Dialogs.message(this, "Pedido saiu pra entrega!");
         } catch (Exception ex) {
-            Dialogs.message(this, ex.getMessage());
+            Dialogs.showError(this, ex);
         }
     }
 
@@ -152,47 +152,86 @@ public class RestaurantDashboard extends DashboardPanel {
 
     private void addItem() {
         try {
-            String section = Dialogs.askText(this, "Nome da secao (ex: Bebidas):");
-            String name = Dialogs.askText(this, "Nome do item:");
-            String description = Dialogs.askText(this, "Descricao:");
-            BigDecimal price = Dialogs.askMoney(this, "Preco (R$):");
-            boolean dailySpecial = Dialogs.confirm(this, "E prato do dia?", "Item");
+            MenuSection section = askSection();
+            MenuItem item = askItemName();
+            item.setDescription(Dialogs.askText(this, "Descricao:"));
+            item.setPrice(Dialogs.askPositiveMoney(this, "Preco (R$):"));
+            item.setDailySpecial(Dialogs.confirm(this, "E prato do dia?", "Item"));
 
-            MenuItem item = new MenuItem(name, description, price, true, dailySpecial);
-            frame.restaurantService.addMenuItem(restaurant, new MenuSection(section), item);
+            frame.restaurantService.addMenuItem(restaurant, section, item);
             frame.save();
             Dialogs.message(this, "Item adicionado!");
         } catch (Exception ex) {
-            Dialogs.message(this, ex.getMessage());
+            Dialogs.showError(this, ex);
+        }
+    }
+
+    // continua perguntando até o nome ser válido (o construtor de MenuSection valida)
+    private MenuSection askSection() throws CancelledException {
+        while (true) {
+            String name = Dialogs.askText(this, "Nome da secao (ex: Bebidas):");
+            try {
+                return new MenuSection(name);
+            } catch (ValidationException ex) {
+                Dialogs.message(this, ex.getMessage());
+            }
+        }
+    }
+
+    // cria o item só com o nome, os outros campos são definidos depois com os setters
+    private MenuItem askItemName() throws CancelledException {
+        while (true) {
+            String name = Dialogs.askText(this, "Nome do item:");
+            try {
+                return new MenuItem(name, "", BigDecimal.ONE, true, false);
+            } catch (ValidationException ex) {
+                Dialogs.message(this, ex.getMessage());
+            }
+        }
+    }
+
+    private String askNewCouponCode() throws CancelledException {
+        while (true) {
+            String code = Dialogs.askRequiredText(this, "Codigo do cupom:");
+            if (restaurant.findCoupon(code) == null) {
+                return code;
+            }
+            Dialogs.message(this, "Ja existe um cupom com esse codigo.");
+        }
+    }
+
+    private BigDecimal askPercentage() throws CancelledException {
+        while (true) {
+            BigDecimal percentage = Dialogs.askPositiveMoney(this, "Porcentagem de desconto:");
+            if (percentage.compareTo(new BigDecimal("100")) <= 0) {
+                return percentage;
+            }
+            Dialogs.message(this, "A porcentagem nao pode passar de 100.");
         }
     }
 
     private void createCoupon() {
         try {
-            String code = Dialogs.askText(this, "Codigo do cupom:");
+            String code = askNewCouponCode();
             BigDecimal minValue = Dialogs.askMoney(this, "Valor minimo do pedido (R$):");
 
             // diálogo com dois botões: retorna 0 para o primeiro e 1 para o segundo
             String[] types = { "Valor fixo", "Porcentagem" };
-            int type = JOptionPane.showOptionDialog(this, "Tipo de desconto:", "Cupom", JOptionPane.DEFAULT_OPTION,
-                    JOptionPane.QUESTION_MESSAGE, null, types, types[0]);
+            int type = Dialogs.chooseButton(this, "Tipo de desconto:", "Cupom", types);
 
             Coupon coupon;
             if (type == 0) {
-                BigDecimal amount = Dialogs.askMoney(this, "Valor do desconto (R$):");
+                BigDecimal amount = Dialogs.askPositiveMoney(this, "Valor do desconto (R$):");
                 coupon = new FixedAmountCoupon(code, minValue, true, amount);
-            } else if (type == 1) {
-                BigDecimal percentage = Dialogs.askMoney(this, "Porcentagem de desconto:");
-                coupon = new PercentageCoupon(code, minValue, true, percentage);
             } else {
-                return;
+                coupon = new PercentageCoupon(code, minValue, true, askPercentage());
             }
 
             frame.restaurantService.createCoupon(restaurant, coupon);
             frame.save();
             Dialogs.message(this, "Cupom criado!");
         } catch (Exception ex) {
-            Dialogs.message(this, ex.getMessage());
+            Dialogs.showError(this, ex);
         }
     }
 }
