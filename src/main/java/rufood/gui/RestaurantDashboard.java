@@ -3,97 +3,43 @@
 
 package rufood.gui;
 
-import java.awt.BorderLayout;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.swing.JButton;
 import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
 
 import rufood.model.menus.MenuItem;
 import rufood.model.menus.MenuSection;
 import rufood.model.orders.Coupon;
 import rufood.model.orders.FixedAmountCoupon;
 import rufood.model.orders.Order;
+import rufood.model.orders.OrderStatus;
 import rufood.model.orders.PercentageCoupon;
 import rufood.model.users.Restaurant;
 
 public class RestaurantDashboard extends DashboardPanel {
     private Restaurant restaurant;
-    private OrderTableModel ordersModel = new OrderTableModel(false);
-    private JTable ordersTable = new JTable(ordersModel);
-    private JButton openCloseButton = new JButton();
+    private JButton openCloseButton;
 
     public RestaurantDashboard(MainFrame frame, Restaurant restaurant) {
         super(frame, restaurant);
         this.restaurant = restaurant;
 
-        add(new JScrollPane(ordersTable), BorderLayout.CENTER);
-
-        JPanel buttons = new JPanel();
-        JButton acceptButton = new JButton("Aceitar");
-        JButton rejectButton = new JButton("Recusar");
-        JButton dispatchButton = new JButton("Saiu pra entrega");
-        JButton itemButton = new JButton("Adicionar item");
-        JButton couponButton = new JButton("Criar cupom");
-        JButton refreshButton = new JButton("Atualizar");
-        buttons.add(acceptButton);
-        buttons.add(rejectButton);
-        buttons.add(dispatchButton);
-        buttons.add(itemButton);
-        buttons.add(couponButton);
-        buttons.add(openCloseButton);
-        buttons.add(refreshButton);
-        add(buttons, BorderLayout.SOUTH);
-
-        acceptButton.addActionListener(e -> {
-            Order order = selectedOrder();
-            if (order == null) return;
-            try {
-                frame.orderService.acceptOrder(restaurant, order);
-                frame.save();
-                refresh();
-            } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, ex.getMessage());
-            }
-        });
-
-        rejectButton.addActionListener(e -> {
-            Order order = selectedOrder();
-            if (order == null) return;
-            try {
-                frame.orderService.rejectOrder(restaurant, order);
-                frame.save();
-                refresh();
-            } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, ex.getMessage());
-            }
-        });
-
-        dispatchButton.addActionListener(e -> {
-            Order order = selectedOrder();
-            if (order == null) return;
-            try {
-                frame.orderService.dispatchOrder(restaurant, order);
-                frame.save();
-                refresh();
-            } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, ex.getMessage());
-            }
-        });
-
-        openCloseButton.addActionListener(e -> {
+        addButton("Ver pedidos", e -> showOrders(frame.orderRepository.findByRestaurant(restaurant), false));
+        addButton("Aceitar pedido", e -> accept());
+        addButton("Recusar pedido", e -> reject());
+        addButton("Pedido saiu pra entrega", e -> dispatch());
+        addButton("Ver cardapio", e -> showMenu());
+        addButton("Adicionar item no cardapio", e -> addItem());
+        addButton("Criar cupom", e -> createCoupon());
+        openCloseButton = addButton("", e -> {
             restaurant.setOpen(!restaurant.isOpen());
             frame.userRepository.save(restaurant);
             frame.save();
             refresh();
         });
-
-        itemButton.addActionListener(e -> addItem());
-        couponButton.addActionListener(e -> createCoupon());
-        refreshButton.addActionListener(e -> refresh());
 
         refresh();
     }
@@ -107,15 +53,64 @@ public class RestaurantDashboard extends DashboardPanel {
             infoLabel.setText("Restaurante FECHADO   Nota: " + restaurant.getAverageRating());
             openCloseButton.setText("Abrir restaurante");
         }
-        ordersModel.setOrders(frame.orderRepository.findByRestaurant(restaurant));
     }
 
-    private Order selectedOrder() {
-        Order order = ordersModel.getOrder(ordersTable.getSelectedRow());
-        if (order == null) {
-            JOptionPane.showMessageDialog(this, "Selecione um pedido primeiro.");
+    private List<Order> ordersWithStatus(OrderStatus status) {
+        List<Order> result = new ArrayList<>();
+        for (Order o : frame.orderRepository.findByRestaurant(restaurant)) {
+            if (o.getStatus() == status) result.add(o);
         }
-        return order;
+        return result;
+    }
+
+    private void accept() {
+        Order order = chooseOrder(ordersWithStatus(OrderStatus.AWAITING_ACCEPTANCE), "Qual pedido aceitar?");
+        if (order == null) return;
+        try {
+            frame.orderService.acceptOrder(restaurant, order);
+            frame.save();
+            JOptionPane.showMessageDialog(this, "Pedido aceito!");
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
+    }
+
+    private void reject() {
+        Order order = chooseOrder(ordersWithStatus(OrderStatus.AWAITING_ACCEPTANCE), "Qual pedido recusar?");
+        if (order == null) return;
+        try {
+            frame.orderService.rejectOrder(restaurant, order);
+            frame.save();
+            JOptionPane.showMessageDialog(this, "Pedido recusado, o cliente recebeu o dinheiro de volta.");
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
+    }
+
+    private void dispatch() {
+        Order order = chooseOrder(ordersWithStatus(OrderStatus.PREPARING), "Qual pedido saiu pra entrega?");
+        if (order == null) return;
+        try {
+            frame.orderService.dispatchOrder(restaurant, order);
+            frame.save();
+            JOptionPane.showMessageDialog(this, "Pedido saiu pra entrega!");
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
+    }
+
+    private void showMenu() {
+        String text = "";
+        for (MenuSection section : restaurant.getMenu().getSections()) {
+            text += "== " + section.getName() + " ==\n";
+            for (MenuItem item : section.getItems()) {
+                text += item.getName() + " - R$ " + item.getPrice();
+                if (item.isDailySpecial()) text += " (prato do dia)";
+                text += "\n";
+            }
+        }
+        if (text.isEmpty()) text = "O cardapio esta vazio.";
+        JOptionPane.showMessageDialog(this, text);
     }
 
     private void addItem() {
@@ -124,7 +119,8 @@ public class RestaurantDashboard extends DashboardPanel {
             String name = JOptionPane.showInputDialog(this, "Nome do item:");
             String description = JOptionPane.showInputDialog(this, "Descricao:");
             BigDecimal price = new BigDecimal(JOptionPane.showInputDialog(this, "Preco (R$):"));
-            boolean dailySpecial = JOptionPane.showConfirmDialog(this, "E prato do dia?") == JOptionPane.YES_OPTION;
+            boolean dailySpecial = JOptionPane.showConfirmDialog(this, "E prato do dia?", "Item",
+                    JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
 
             MenuItem item = new MenuItem(name, description, price, true, dailySpecial);
             frame.restaurantService.addMenuItem(restaurant, new MenuSection(section), item);
