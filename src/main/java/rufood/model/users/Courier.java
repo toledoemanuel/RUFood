@@ -99,6 +99,7 @@ public class Courier extends User implements Rateable {
 
     @Override
     public void addRating(Rating rating) {
+        // ignora null pra nao sujar a lista e quebrar na hora de calcular a media
         if (rating == null) {
             return;
         }
@@ -107,6 +108,7 @@ public class Courier extends User implements Rateable {
 
     @Override
     public double getAverageRating() {
+        // se nao tiver nenhuma avaliacao retorna 0 direto pra nao dividir por zero (q daria NaN no double)
         if (ratings.isEmpty()) {
             return 0.0;
         }
@@ -118,10 +120,12 @@ public class Courier extends User implements Rateable {
     }
 
     public boolean accepts(Order order) {
+        // se o motoboy tiver indisponivel ou algum dado vier nulo ja barra aqui
         if (order == null || !available || minDeliveryFee == null || order.getDeliveryFee() == null) {
             return false;
         }
-        // BigDecimal não aceita ">=": compareTo >= 0 verifica se o frete é maior ou igual ao mínimo
+        // tem q usar compareTo pq BigDecimal nao aceita >=, >= 0 significa frete maior ou igual ao minimo
+        // alem disso o total de itens do pedido tem q caber no volume maximo da bag
         return order.getDeliveryFee().compareTo(minDeliveryFee) >= 0
                 && order.getVolume() <= maxVolume;
     }
@@ -131,12 +135,13 @@ public class Courier extends User implements Rateable {
         if (orders == null) {
             return statement;
         }
+        // reaproveita getOrders pra filtrar so os pedidos desse motoboy e pega so os ja entregues
         for (Order order : getOrders(orders)) {
             if (order.getStatus() == OrderStatus.DELIVERED) {
                 statement.add(order);
             }
         }
-        // o2 antes de o1 ordena da entrega mais recente para a mais antiga
+        // compara o2 com o1 (ordem decrescente) pra deixar as entregas mais recentes no topo do extrato
         statement.sort((o1, o2) -> {
             if (o1.getDeliveredAt() == null || o2.getDeliveredAt() == null) {
                 return 0;
@@ -151,9 +156,11 @@ public class Courier extends User implements Rateable {
         if (orders == null || date == null) {
             return total;
         }
+        // usa o proprio extrato (q ja filtra motoboy e status DELIVERED) e checa so o dia da entrega
         for (Order order : getStatement(orders)) {
+            // usa equals pq LocalDate eh objeto (== compararia referencia)
             if (order.getDeliveredAt() != null && order.getDeliveredAt().toLocalDate().equals(date)) {
-                // BigDecimal é imutável: o resultado de .add() precisa ser reatribuído
+                // precisa atribuir de volta pro total pq BigDecimal nao altera o proprio valor no .add()
                 total = total.add(order.getDeliveryFee()).add(order.getTip());
             }
         }

@@ -19,10 +19,12 @@ import rufood.model.users.Rating;
 import rufood.persistence.OrderRepository;
 import rufood.persistence.UserRepository;
 
+// servico q junta as regras de entrega, avaliacao do motoboy e gorjeta entre Order, Courier e Customer
 public class DeliveryService {
     private final OrderRepository orderRepository;
     private final UserRepository userRepository;
 
+    // recebe os repositorios prontos de fora (MainFrame) pra usar a mesma instancia na memoria
     public DeliveryService(OrderRepository orderRepository, UserRepository userRepository) {
         if (orderRepository == null || userRepository == null) {
             throw new IllegalArgumentException("Os repositórios não podem ser nulos.");
@@ -36,6 +38,7 @@ public class DeliveryService {
             throw new ValidationException("Motoboy inválido.");
         }
         List<Order> availableOrders = new ArrayList<>();
+        // busca os pedidos em preparo sem motoboy e filtra so os q batem com frete minimo e volume dele
         for (Order order : orderRepository.findAwaitingCourier()) {
             if (courier.accepts(order)) {
                 availableOrders.add(order);
@@ -48,6 +51,7 @@ public class DeliveryService {
         if (courier == null || order == null) {
             throw new ValidationException("Motoboy e pedido são obrigatórios.");
         }
+        // confere as preferencias de novo aqui pra garantir q nao aceite pedido fora do padrao
         if (!courier.accepts(order)) {
             throw new ValidationException("O pedido não atende às condições de frete, volume ou disponibilidade do motoboy.");
         }
@@ -60,7 +64,7 @@ public class DeliveryService {
         if (courier == null || order == null) {
             throw new ValidationException("Motoboy e pedido são obrigatórios.");
         }
-        // impede que outro motoboy encerre um pedido que não assumiu
+        // confere pelo id se eh o mesmo motoboy, impedindo outro de encerrar entrega q nao eh dele
         if (order.getCourier() == null || !order.getCourier().getId().equals(courier.getId())) {
             throw new ValidationException("Este pedido pertence a outro motoboy.");
         }
@@ -80,10 +84,11 @@ public class DeliveryService {
             throw new ValidationException("Este pedido não possui motoboy para avaliar.");
         }
         Rating rating = new Rating(customer, stars, comment);
+        // seta no pedido primeiro: se ja tiver avaliado ou nao entregue, da erro antes de adicionar no motoboy
         order.setCourierRating(rating);
         order.getCourier().addRating(rating);
 
-        // persiste nos dois repositórios porque pedido e lista de avaliações do motoboy mudaram
+        // salva nos dois repositorios pq mudou tanto o pedido quanto a lista de notas do motoboy
         orderRepository.save(order);
         userRepository.save(order.getCourier());
     }
@@ -99,14 +104,16 @@ public class DeliveryService {
         if (order.getCourier() == null) {
             throw new ValidationException("Este pedido não possui motoboy atribuído.");
         }
-        // valida o status antes de debitar para não descontar saldo caso o pedido não esteja entregue
+        // checa se ja foi entregue antes de debitar, senao tirava dinheiro do cliente e dps falhava no addTip
         if (order.getStatus() != OrderStatus.DELIVERED) {
             throw new InvalidStatusTransitionException("Só é possível dar gorjeta após a entrega do pedido.");
         }
 
+        // debita antes de adicionar a gorjeta (se nao tiver saldo suficiente para aqui)
         customer.debit(amount);
         order.addTip(amount);
 
+        // atualiza pedido (nova gorjeta) e cliente (saldo descontado)
         orderRepository.save(order);
         userRepository.save(customer);
     }

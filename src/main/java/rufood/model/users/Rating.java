@@ -7,6 +7,7 @@ import java.io.Serializable;
 import java.time.LocalDate;
 import rufood.exception.ValidationException;
 
+// implementa Serializable pq vai ser salvo junto com Order e Courier/Restaurant no arquivo rufood.data
 public class Rating implements Serializable {
     private static final long serialVersionUID = 1L;
 
@@ -15,6 +16,7 @@ public class Rating implements Serializable {
     private LocalDate date;
     private Customer author;
 
+    // os setters sao privados de proposito: depois de criada, a avaliacao nao deve ser editada
     public Rating(Customer author, int stars, String comment) throws ValidationException 
     {
         setAuthor(author);
@@ -36,6 +38,7 @@ public class Rating implements Serializable {
 
     private void setComment(String comment)
     {
+        // comentario eh opcional, entao checo null antes de dar trim pra nao estourar erro
         this.comment = (comment != null) ? comment.trim() : null;
     }
 
@@ -45,6 +48,7 @@ public class Rating implements Serializable {
 
     private void setDate(LocalDate date)
     {
+        // sempre grava a data do dia em q a avaliacao foi feita
         this.date = LocalDate.now();
     }
 
@@ -64,5 +68,3 @@ public class Rating implements Serializable {
         return author;
     }
 }
-
-

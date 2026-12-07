@@ -123,7 +123,7 @@ public class Order implements Identifiable, Serializable {
     }
 
     public BigDecimal getTip() {
-        // evita NullPointerException caso um pedido antigo seja desserializado sem o campo tip
+        // se carregar algum arquivo antigo sem esse campo salvo, evita retornar null e quebrar soma
         return tip != null ? tip : BigDecimal.ZERO;
     }
 
@@ -201,9 +201,10 @@ public class Order implements Identifiable, Serializable {
     public void assignCourier(Courier courier) throws ValidationException, InvalidStatusTransitionException {
         if (courier == null)
             throw new ValidationException("Motoboy inválido.");
-        // só pedidos já aceitos pelo restaurante (em preparo) podem receber motoboy
+        // o motoboy so pega o pedido enquanto ta em preparo; quem muda pra OUT_FOR_DELIVERY dps eh o restaurante no dispatch
         if (status != OrderStatus.PREPARING)
             throw new InvalidStatusTransitionException("O pedido só pode receber um motoboy enquanto estiver em preparo.");
+        // evita q dois motoboys assumam a mesma entrega
         if (this.courier != null)
             throw new ValidationException("Este pedido já possui um motoboy atribuído.");
 
@@ -238,13 +239,14 @@ public class Order implements Identifiable, Serializable {
     }
 
     public void addTip(BigDecimal amount) throws ValidationException, InvalidStatusTransitionException {
-        // verifica null antes porque Validator.validatePositive não trata valor nulo
+        // checa null e valor positivo antes de somar a gorjeta
         if (amount == null)
             throw new ValidationException("Valor da gorjeta inválido.");
         Validator.validatePositive(amount, "gorjeta");
         if (status != OrderStatus.DELIVERED)
             throw new InvalidStatusTransitionException("Só é possível dar gorjeta após a entrega do pedido.");
 
+        // usa getTip() pra garantir q nao ta nulo e reatribui pq BigDecimal eh imutavel
         this.tip = getTip().add(amount);
     }
 
@@ -300,7 +302,7 @@ public class Order implements Identifiable, Serializable {
     public void finishDelivery(String code) throws InvalidDeliveryCodeException, InvalidStatusTransitionException {
         if (!deliveryCode.equals(code)) throw new InvalidDeliveryCodeException("Código de entrega não coincide.");
         changeStatus(OrderStatus.DELIVERED);
-        // registra o momento exato da entrega para o cálculo de ganhos diários do motoboy
+        // salva a hora da entrega so depois de validar codigo e status, pra usar no calculo de ganhos do dia
         this.deliveredAt = LocalDateTime.now();
     }
 
